@@ -92,13 +92,16 @@
       max-height: 0;
       overflow: hidden;
       opacity: 0;
-      transition: max-height 0.5s ease-out, opacity 0.4s ease-out, margin-top 0.3s;
+      visibility: hidden;
+      transition: max-height 0.5s ease-out, opacity 0.4s ease-out, margin-top 0.3s, visibility 0s linear 0.5s;
     }
 
     .productos-ocultos.abierto {
       max-height: 12000px;
       opacity: 1;
+      visibility: visible;
       margin-top: 18px;
+      transition: max-height 0.5s ease-out, opacity 0.4s ease-out, margin-top 0.3s, visibility 0s;
     }
 
     .grilla-productos-ejemplo {
@@ -434,15 +437,17 @@
       max-height: 0;
       overflow: hidden;
       opacity: 0;
-      transition: max-height 0.55s cubic-bezier(0, 1, 0, 1), opacity 0.4s ease-out;
+      visibility: hidden;
+      transition: max-height 0.55s cubic-bezier(0, 1, 0, 1), opacity 0.4s ease-out, visibility 0s linear 0.55s;
       margin-bottom: 30px;
     }
 
     .menu-oficial-oculto.abierto {
       max-height: 25000px;
       opacity: 1;
+      visibility: visible;
       overflow: visible;
-      transition: max-height 0.6s ease-in, opacity 0.4s ease-in;
+      transition: max-height 0.6s ease-in, opacity 0.4s ease-in, visibility 0s;
     }
 
     .menu-oficial-panel {
@@ -925,6 +930,91 @@
       margin: 0;
     }
   </style>
+
+  <!-- Datos estructurados SEO local (solo datos reales de Pelitos Veterinaria) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VeterinaryCare",
+    "name": "Pelitos Veterinaria",
+    "slogan": "Expertos en cuidar a quien más te ama",
+    "telephone": "+51 948 426 656",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jr. Leoncio Prado N.° 1336",
+      "addressLocality": "Huánuco",
+      "addressRegion": "Huánuco",
+      "addressCountry": "PE"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Huánuco"
+    },
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=Jr.+Leoncio+Prado+1336+Hu%C3%A1nuco",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "08:30",
+        "closes": "20:00"
+      }
+    ],
+    "sameAs": [
+      "https://www.facebook.com/share/1BjPfe6Rkg/",
+      "https://www.instagram.com/pelitosveterinaria",
+      "https://www.tiktok.com/@pelitosveterinaria",
+      "https://youtube.com/@pelitosveterinaria"
+    ],
+    "description": "Pelitos Estética en Huánuco: baño terapéutico y relajante, cortes de raza, spa canino, corte de uñas, limpieza de oídos y cuidado dermatológico con groomer certificada."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿Cuánto demora una sesión de baño o corte?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "El tiempo promedio es de 60 a 90 minutos dependiendo del tamaño, tipo de manto y comportamiento de tu mascota. No apuramos el proceso para garantizar que esté cómodo y relajado."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Puedo quedarme a esperar a mi mascota?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "¡Por supuesto! Contamos con sala de espera climatizada y circuito cerrado de cámaras para que veas cómo bañan y atienden a tu consentido en todo momento."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Cuentan con servicio de recojo y entrega a domicilio?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí, tenemos movilidad acondicionada con transportadoras higienizadas para recoger a tu engreído en tu domicilio en Huánuco y regresarlo impecable y perfumado."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué pasa si mi perrito tiene pulgas o problemas de piel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Al estar dentro de la clínica veterinaria, un médico veterinario puede evaluar su piel y prescribir un shampoo medicado dermatológico o antiparasitario seguro para su tratamiento inmediato."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-pagina="estetica">
   <a class="solo-lectores" href="#contenido">Saltar al contenido principal</a>
@@ -939,7 +1029,7 @@
       <nav class="nav" aria-label="Navegación principal">
         <a href="../index.html">Inicio</a>
         <a href="servicios.html">Servicios</a>
-        <a class="activo" href="estetica.html">Estética</a>
+        <a class="activo" href="estetica.html" aria-current="page">Estética</a>
         <a href="productos.html">PetShop</a>
         <a href="laboratorio.html">Laboratorio</a>
         <a href="nosotros.html">Nosotros</a>
@@ -962,7 +1052,7 @@
     <nav class="nav-movil" data-nav-movil aria-label="Navegación móvil">
       <a href="../index.html">Inicio</a>
       <a href="servicios.html">Servicios</a>
-      <a class="activo" href="estetica.html">Estética</a>
+      <a class="activo" href="estetica.html" aria-current="page">Estética</a>
       <a href="productos.html">PetShop</a>
       <a href="laboratorio.html">Laboratorio</a>
       <a href="nosotros.html">Nosotros</a>
@@ -1043,13 +1133,13 @@
           </svg>
         </button>
 
-        <div id="galeria-productos-contenido" class="productos-ocultos" aria-hidden="true">
+        <div id="galeria-productos-contenido" class="productos-ocultos" aria-hidden="true" inert>
           <div class="grilla-productos-ejemplo">
 
             <!-- 05.png: Piedra pómez -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/05.png" class="producto-img" alt="Piedra pómez para estética" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/05.png" class="producto-img" alt="Piedra pómez para estética" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Exfoliación</span>
@@ -1062,7 +1152,7 @@
             <!-- 06.png: Carda / Slicker Brush -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/06.png" class="producto-img" alt="Carda profesional" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/06.png" class="producto-img" alt="Carda profesional" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Grooming</span>
@@ -1075,7 +1165,7 @@
             <!-- 07.png: Rastrillo deslanador -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/07.png" class="producto-img" alt="Rastrillo deslanador" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/07.png" class="producto-img" alt="Rastrillo deslanador" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Deslanado</span>
@@ -1088,7 +1178,7 @@
             <!-- 08.png: Tijera recta -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/08.png" class="producto-img" alt="Tijeras rectas" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/08.png" class="producto-img" alt="Tijeras rectas" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Corte</span>
@@ -1101,7 +1191,7 @@
             <!-- 09.png: Tijeras de entresacar -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/09.png" class="producto-img" alt="Tijeras de entresacar" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/09.png" class="producto-img" alt="Tijeras de entresacar" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Esculpido</span>
@@ -1114,7 +1204,7 @@
             <!-- 10.png: Tijeras esculpido doble -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/10.png" class="producto-img" alt="Tijeras de esculpido" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/10.png" class="producto-img" alt="Tijeras de esculpido" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Estilizado</span>
@@ -1127,7 +1217,7 @@
             <!-- 11.png: Tijeras profesionales de acabado -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/11.png" class="producto-img" alt="Tijeras de acabado" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/11.png" class="producto-img" alt="Tijeras de acabado" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Acabado</span>
@@ -1140,7 +1230,7 @@
             <!-- 12.png: Esteticista / Groomer -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/12.png" class="producto-img" alt="Groomer profesional certificado" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/12.png" class="producto-img" alt="Groomer profesional certificado" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Nuestro Equipo</span>
@@ -1153,7 +1243,7 @@
             <!-- 14.png: Carda ergonómica de precisión -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/14.png" class="producto-img" alt="Carda ergonómica de precisión" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/14.png" class="producto-img" alt="Carda ergonómica de precisión" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Cepillado</span>
@@ -1166,7 +1256,7 @@
             <!-- 15.png: Rastrillo deslanador de púas rotatorias -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/15.png" class="producto-img" alt="Rastrillo de púas rotatorias" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/15.png" class="producto-img" alt="Rastrillo de púas rotatorias" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Deslanado</span>
@@ -1179,7 +1269,7 @@
             <!-- 16.png: Tijeras microdentadas de esculpir -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/16.png" class="producto-img" alt="Tijeras microdentadas profesionales" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/16.png" class="producto-img" alt="Tijeras microdentadas profesionales" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Corte</span>
@@ -1192,7 +1282,7 @@
             <!-- 17.png: Tijeras de pulido y contorno -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/17.png" class="producto-img" alt="Tijeras de pulido curvo" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/17.png" class="producto-img" alt="Tijeras de pulido curvo" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Esculpido</span>
@@ -1205,7 +1295,7 @@
             <!-- 18.png: Tijeras chunkers texturizadoras -->
             <article class="producto-card">
               <div class="producto-card__media">
-                <img src="../images/productos/productos_estetica/18.png" class="producto-img" alt="Tijeras chunkers texturizadoras" loading="lazy" decoding="async" width="1086" height="1448" />
+                <img src="../images/productos/productos_estetica/18.png" class="producto-img" alt="Tijeras chunkers texturizadoras" loading="lazy" decoding="async" width="720" height="960" />
               </div>
               <div class="producto-card__body">
                 <span class="producto-card__tipo">Acabado</span>
@@ -1453,7 +1543,7 @@
               aria-controls="panel-menu-oficial-completo">
               <div class="boton-desplegable-menu-oficial__izq">
                 <span class="boton-desplegable-menu-oficial__badge">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                   Documento Oficial de Estética
                 </span>
                 <span class="boton-desplegable-menu-oficial__titulo" data-texto-boton-menu>Ver Catálogo y Menú Oficial Completo</span>
@@ -1462,7 +1552,7 @@
               <div class="boton-desplegable-menu-oficial__der">
                 <span class="boton-desplegable-menu-oficial__estado-accion" data-texto-accion-menu>Desplegar contenido</span>
                 <span class="boton-desplegable-menu-oficial__flecha" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="6 9 12 15 18 9"></polyline>
                   </svg>
                 </span>
@@ -1472,7 +1562,7 @@
         </div>
 
         <!-- PANEL DESPLEGABLE CON TODO EL CONTENIDO DEL DOCUMENTO DOCX -->
-        <div id="panel-menu-oficial-completo" class="menu-oficial-oculto" aria-hidden="true">
+        <div id="panel-menu-oficial-completo" class="menu-oficial-oculto" aria-hidden="true" inert>
           <div class="menu-oficial-panel">
             
             <!-- ENCABEZADO Y ACCIONES -->
@@ -1968,7 +2058,7 @@
                   <p style="font-size:0.86rem; color:var(--texto-suave); margin:0;">Haga clic en cualquier lámina para abrirla en pantalla completa con zoom de alta fidelidad.</p>
                 </div>
                 <a class="btn-descarga-doc" href="../docs/MENU%20DE%20SERVICIOS%20PELITOS%20ESTETICA.docx" download="MENU DE SERVICIOS PELITOS ESTETICA.docx">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   Descargar Folleto (.docx)
                 </a>
               </div>
@@ -1978,7 +2068,7 @@
                 <!-- PÁGINA 1 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_1.png" alt="Menú Pelitos Estética - Página 1: Portada Oficial" loading="lazy" decoding="async" width="2475" height="3285" />
+                    <img src="../images/estetica/menu/pagina_1.png" alt="Menú Pelitos Estética - Página 1: Portada Oficial" loading="lazy" decoding="async" width="1055" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -1990,7 +2080,7 @@
                 <!-- PÁGINA 2 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_2.png" alt="Menú Pelitos Estética - Página 2: Servicio Clásico Funcional Pelitos" loading="lazy" decoding="async" width="2475" height="3299" />
+                    <img src="../images/estetica/menu/pagina_2.png" alt="Menú Pelitos Estética - Página 2: Servicio Clásico Funcional Pelitos" loading="lazy" decoding="async" width="1050" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2002,7 +2092,7 @@
                 <!-- PÁGINA 3 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_3.png" alt="Menú Pelitos Estética - Página 3: Duchas de Amor Express" loading="lazy" decoding="async" width="2386" height="3499" />
+                    <img src="../images/estetica/menu/pagina_3.png" alt="Menú Pelitos Estética - Página 3: Duchas de Amor Express" loading="lazy" decoding="async" width="955" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2014,7 +2104,7 @@
                 <!-- PÁGINA 4 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_4.png" alt="Menú Pelitos Estética - Página 4: Spa Pelitos Relajantes" loading="lazy" decoding="async" width="2475" height="3499" />
+                    <img src="../images/estetica/menu/pagina_4.png" alt="Menú Pelitos Estética - Página 4: Spa Pelitos Relajantes" loading="lazy" decoding="async" width="990" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2026,7 +2116,7 @@
                 <!-- PÁGINA 5 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_5.png" alt="Menú Pelitos Estética - Página 5: Momento Real - Peludito de Realeza" loading="lazy" decoding="async" width="2429" height="3288" />
+                    <img src="../images/estetica/menu/pagina_5.png" alt="Menú Pelitos Estética - Página 5: Momento Real - Peludito de Realeza" loading="lazy" decoding="async" width="1034" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2038,7 +2128,7 @@
                 <!-- PÁGINA 6 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_6.png" alt="Menú Pelitos Estética - Página 6: Look Pelitos, Cortes, Cachorros y Agregados" loading="lazy" decoding="async" width="2475" height="3499" />
+                    <img src="../images/estetica/menu/pagina_6.png" alt="Menú Pelitos Estética - Página 6: Look Pelitos, Cortes, Cachorros y Agregados" loading="lazy" decoding="async" width="990" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2050,7 +2140,7 @@
                 <!-- PÁGINA 7 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_7.png" alt="Menú Pelitos Estética - Página 7: Planes de Bienestar y Fidelización" loading="lazy" decoding="async" width="2475" height="3499" />
+                    <img src="../images/estetica/menu/pagina_7.png" alt="Menú Pelitos Estética - Página 7: Planes de Bienestar y Fidelización" loading="lazy" decoding="async" width="990" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2062,7 +2152,7 @@
                 <!-- PÁGINA 8 -->
                 <article class="tarjeta-lamina">
                   <div class="tarjeta-lamina__img-wrap">
-                    <img src="../images/estetica/menu/pagina_8.png" alt="Menú Pelitos Estética - Página 8: Primera Caricia y Cierre de Experiencia" loading="lazy" decoding="async" width="2475" height="3499" />
+                    <img src="../images/estetica/menu/pagina_8.png" alt="Menú Pelitos Estética - Página 8: Primera Caricia y Cierre de Experiencia" loading="lazy" decoding="async" width="990" height="1400" />
                     <div class="tarjeta-lamina__overlay">🔍 Ampliar Lámina</div>
                   </div>
                   <div class="tarjeta-lamina__body">
@@ -2100,7 +2190,7 @@
             </div>
 
             <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20el%20Servicio%20Cl%C3%A1sico%20de%20Est%C3%A9tica." target="_blank" rel="noopener noreferrer">
-              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </article>
 
@@ -2127,7 +2217,7 @@
             </div>
 
             <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20el%20servicio%20Amor%20Express." target="_blank" rel="noopener noreferrer">
-              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </article>
 
@@ -2154,7 +2244,7 @@
             </div>
 
             <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20el%20Spa%20Relajante." target="_blank" rel="noopener noreferrer">
-              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </article>
 
@@ -2181,7 +2271,7 @@
             </div>
 
             <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20el%20Momento%20Real%20VIP." target="_blank" rel="noopener noreferrer">
-              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Reservar este <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </article>
         </div>
@@ -2253,7 +2343,7 @@
             <span class="comparador__etiqueta comparador__etiqueta--der">✨ Después</span>
             <div class="comparador__linea" id="comparador-linea">
               <span class="comparador__tirador" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
               </span>
             </div>
             <input class="comparador__rango" id="comparador-rango" type="range" min="0" max="100" value="50" step="0.5" aria-label="Comparar antes y después" />
@@ -2314,7 +2404,7 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                 Grooming Certificada
               </span>
-              <img src="../images/estetica/Gemini_Generated_Image_vey283vey283vey2.jpg" alt="Antonella atendiendo con paciencia a un Husky en mesa de peluquería en Pelitos Estética" width="1792" height="2400" loading="lazy" decoding="async" />
+              <img src="../images/estetica/Gemini_Generated_Image_vey283vey283vey2.jpg" alt="Antonella atendiendo con paciencia a un Husky en mesa de peluquería en Pelitos Estética" width="956" height="1280" loading="lazy" decoding="async" />
               <div class="groomer-feature-caption">
                 <h3>Trato cariñoso y técnica de cepillado</h3>
                 <p>Toca para ver la foto en grande &middot; Manejo gentil libre de bozal innecesario</p>
@@ -2367,7 +2457,7 @@
 
               <div style="margin-top: 10px;">
                 <a class="btn btn--whatsapp" href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Antonella%2C%20quiero%20reservar%20una%20sesi%C3%B3n%20de%20grooming%20para%20mi%20mascota." target="_blank" rel="noopener noreferrer">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
                   Consultar cita con nuestra Groomer
                 </a>
               </div>
@@ -2381,7 +2471,7 @@
           <div class="groomer-card-secundaria" role="button" tabindex="0" aria-label="Ampliar foto: Antonella en recepción de Pelitos Estética" onclick="abrirFotoGrande('../images/estetica/Gemini_Generated_Image_tfjcf5tfjcf5tfjc.jpg', 'Antonella en recepción de Pelitos Estética · Bienvenida cálida a cada tutor')">
             <div class="groomer-card-secundaria-img">
               <span class="groomer-card-secundaria-tag">🛋️ Recepción &amp; Bienvenida</span>
-              <img src="../images/estetica/Gemini_Generated_Image_tfjcf5tfjcf5tfjc.jpg" alt="Antonella en la recepción de Pelitos Estética esperando a los pacientes" width="1792" height="2400" loading="lazy" decoding="async" />
+              <img src="../images/estetica/Gemini_Generated_Image_tfjcf5tfjcf5tfjc.jpg" alt="Antonella en la recepción de Pelitos Estética esperando a los pacientes" width="956" height="1280" loading="lazy" decoding="async" />
             </div>
             <div class="groomer-card-secundaria-cuerpo">
               <h4>Atención personalizada desde el primer saludo</h4>
@@ -2394,7 +2484,7 @@
           <div class="groomer-card-secundaria" role="button" tabindex="0" aria-label="Ampliar foto: Antonella junto al catálogo de cosmética" onclick="abrirFotoGrande('../images/estetica/Gemini_Generated_Image_9xrr0k9xrr0k9xrr.jpg', 'Antonella junto al catálogo de cosmética y dermo-cuidado en Pelitos Estética')">
             <div class="groomer-card-secundaria-img">
               <span class="groomer-card-secundaria-tag">🧴 Cosmética y Dermo-Cuidado</span>
-              <img src="../images/estetica/Gemini_Generated_Image_9xrr0k9xrr0k9xrr.jpg" alt="Antonella mostrando las líneas cosméticas profesionales y antiparasitarias en Pelitos Estética" width="1792" height="2390" loading="lazy" decoding="async" />
+              <img src="../images/estetica/Gemini_Generated_Image_9xrr0k9xrr0k9xrr.jpg" alt="Antonella mostrando las líneas cosméticas profesionales y antiparasitarias en Pelitos Estética" width="960" height="1280" loading="lazy" decoding="async" />
             </div>
             <div class="groomer-card-secundaria-cuerpo">
               <h4>Líneas profesionales y formulaciones seguras</h4>
@@ -2419,7 +2509,7 @@
           <!-- Obra 01: Schnauzer -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Schnauzer Clásico" data-categoria-obra="cortes" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_01_schnauzer.png', 'Schnauzer · Corte tradicional de raza y moño rosa')">
             <span class="galeria-badge-obra">✂️ Corte de Raza</span>
-            <img src="../images/estetica/mejores_obras/obra_01_schnauzer.png" alt="Schnauzer con corte clásico en Pelitos Estética" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_01_schnauzer.png" alt="Schnauzer con corte clásico en Pelitos Estética" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Schnauzer Clásico</h3>
               <p>Perfilado de cejas, barba y moño rosa en mesa de estética.</p>
@@ -2430,7 +2520,7 @@
           <!-- Obra 02: Poodle Caramelo -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Poodle Caramelo" data-categoria-obra="cortes" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_02_poodle_caramelo.png', 'Poodle Toy Caramelo · Corte a tijera esponjoso y corbatín azul')">
             <span class="galeria-badge-obra">🐩 Estilo Peluche</span>
-            <img src="../images/estetica/mejores_obras/obra_02_poodle_caramelo.png" alt="Poodle Toy Caramelo en Pelitos Estética" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_02_poodle_caramelo.png" alt="Poodle Toy Caramelo en Pelitos Estética" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Poodle Caramelo</h3>
               <p>Corte a tijera con acabado redondeado y corbatín azul.</p>
@@ -2441,7 +2531,7 @@
           <!-- Obra 03: Maltipoo Blanco -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Maltipoo Sonriente" data-categoria-obra="spa" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_03_maltipoo_blanco.png', 'Maltipoo Blanco Sonriente · Baño spa hidratante y lazo azul')">
             <span class="galeria-badge-obra">🛁 Spa &amp; Brillo</span>
-            <img src="../images/estetica/mejores_obras/obra_03_maltipoo_blanco.png" alt="Maltipoo sonriente en Pelitos Estética" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_03_maltipoo_blanco.png" alt="Maltipoo sonriente en Pelitos Estética" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Maltipoo Sonriente</h3>
               <p>Baño spa, blanqueador óptico natural y lazo azul.</p>
@@ -2452,7 +2542,7 @@
           <!-- Obra 04: Shih Tzu -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Shih Tzu Bicolor" data-categoria-obra="cortes" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_04_shih_tzu.png', 'Shih Tzu Bicolor · Corte cachorro ángel y lazo morado')">
             <span class="galeria-badge-obra">✂️ Corte Ángel</span>
-            <img src="../images/estetica/mejores_obras/obra_04_shih_tzu.png" alt="Shih Tzu bicolor con lazo morado" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_04_shih_tzu.png" alt="Shih Tzu bicolor con lazo morado" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Shih Tzu Bicolor</h3>
               <p>Manto desenredado con sedosidad y lazo púrpura.</p>
@@ -2463,7 +2553,7 @@
           <!-- Obra 05: Lhasa Apso -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Lhasa Apso Dorado" data-categoria-obra="spa" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_05_lhasa_apso.png', 'Lhasa Apso Rubio · Cepillado profundo y moño verde menta')">
             <span class="galeria-badge-obra">🌿 Manto Suave</span>
-            <img src="../images/estetica/mejores_obras/obra_05_lhasa_apso.png" alt="Lhasa Apso con moño verde menta" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_05_lhasa_apso.png" alt="Lhasa Apso con moño verde menta" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Lhasa Apso Dorado</h3>
               <p>Cepillado y deslanado delicado con moño verde menta.</p>
@@ -2474,7 +2564,7 @@
           <!-- Obra 06: French Poodle Crema -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: French Poodle Crema" data-categoria-obra="cortes" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_06_poodle_crema.png', 'French Poodle Crema · Arreglo a tijera y moño fucsia')">
             <span class="galeria-badge-obra">🐩 Corte a Tijera</span>
-            <img src="../images/estetica/mejores_obras/obra_06_poodle_crema.png" alt="French Poodle Crema con moño fucsia" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_06_poodle_crema.png" alt="French Poodle Crema con moño fucsia" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>French Poodle Crema</h3>
               <p>Corte estilizado de cuerpo y patitas con moño fucsia.</p>
@@ -2485,7 +2575,7 @@
           <!-- Obra 07: Mestizo Esponjoso -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Mestizo Esponjoso" data-categoria-obra="spa" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_07_pequines_mix.png', 'Mestizo Esponjoso · Arreglo higiénico, limpieza ótica y lazo rosa')">
             <span class="galeria-badge-obra">🌸 Look Esponjoso</span>
-            <img src="../images/estetica/mejores_obras/obra_07_pequines_mix.png" alt="Perrito esponjoso con lazo rosa" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_07_pequines_mix.png" alt="Perrito esponjoso con lazo rosa" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Mestizo Esponjoso</h3>
               <p>Baño desodorizante, recorte higiénico y lazo rosa.</p>
@@ -2496,7 +2586,7 @@
           <!-- Obra 08: Consentido Alegre -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Consentido Alegre" data-categoria-obra="spa" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_08_chihuahua_mix.png', 'Perrito Alegre · Baño hipoalergénico y moño fucsia')">
             <span class="galeria-badge-obra">🐾 Consentido Alegre</span>
-            <img src="../images/estetica/mejores_obras/obra_08_chihuahua_mix.png" alt="Perrito de orejitas erguidas con moño fucsia" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_08_chihuahua_mix.png" alt="Perrito de orejitas erguidas con moño fucsia" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Consentido Alegre</h3>
               <p>Baño relajante para piel sensible y lazo fucsia brillante.</p>
@@ -2507,7 +2597,7 @@
           <!-- Obra 09: Bichón Frisé -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Bichón Frisé Copito" data-categoria-obra="cortes" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_09_bichon_frise.png', 'Bichón Frisé · Look copo de nieve y secado voluminoso')">
             <span class="galeria-badge-obra">☁️ Copo de Nieve</span>
-            <img src="../images/estetica/mejores_obras/obra_09_bichon_frise.png" alt="Bichón Frisé blanco tipo copo de algodón" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_09_bichon_frise.png" alt="Bichón Frisé blanco tipo copo de algodón" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Bichón Frisé Copito</h3>
               <p>Manto blanco esponjado a secador térmico y moño fucsia.</p>
@@ -2518,7 +2608,7 @@
           <!-- Obra 10: Husky Siberiano -->
           <div class="galeria-card-zoom galeria-card-zoom--obra" role="button" tabindex="0" aria-label="Ampliar foto: Husky Siberiano" data-categoria-obra="spa" onclick="abrirFotoGrande('../images/estetica/mejores_obras/obra_10_husky_siberiano.png', 'Husky Siberiano · Deslanado profundo de doble manto y lazo púrpura')">
             <span class="galeria-badge-obra">❄️ Deslanado Pro</span>
-            <img src="../images/estetica/mejores_obras/obra_10_husky_siberiano.png" alt="Husky Siberiano con ojos celestes en Pelitos Estética" width="1086" height="1448" loading="lazy" decoding="async" />
+            <img src="../images/estetica/mejores_obras/obra_10_husky_siberiano.png" alt="Husky Siberiano con ojos celestes en Pelitos Estética" width="720" height="960" loading="lazy" decoding="async" />
             <div class="galeria-card-overlay">
               <h3>Husky Siberiano</h3>
               <p>Extracción de pelo muerto con turbina y baño revitalizante.</p>
@@ -2540,7 +2630,7 @@
             <!-- Instalación 1: Fachada -->
             <div class="galeria-card-zoom galeria-card-zoom--instalacion" role="button" tabindex="0" aria-label="Ampliar foto: Ingreso Principal" onclick="abrirFotoGrande('../images/estetica/trabajo_estetica.jpeg', 'Fachada e ingreso principal a Pelitos Estética en Jr. Leoncio Prado 1336')">
               <span class="galeria-badge-obra">📍 Sede Huánuco</span>
-              <img src="../images/estetica/trabajo_estetica.jpeg" alt="Entrada de Pelitos Estética" width="1086" height="1448" loading="lazy" decoding="async" />
+              <img src="../images/estetica/trabajo_estetica.jpeg" alt="Entrada de Pelitos Estética" width="960" height="1280" loading="lazy" decoding="async" />
               <div class="galeria-card-overlay">
                 <h4>Ingreso Principal</h4>
                 <p>Jr. Leoncio Prado 1336, Huánuco.</p>
@@ -2573,7 +2663,7 @@
             <!-- Instalación 4: Entrega Feliz con la dueña -->
             <div class="galeria-card-zoom galeria-card-zoom--instalacion" role="button" tabindex="0" aria-label="Ampliar foto: Consentido en Familia" onclick="abrirFotoGrande('../images/estetica/perrito-entregado.jpg', 'Entrega feliz a su familia, radiante y perfumado')">
               <span class="galeria-badge-obra">✨ Entrega Feliz</span>
-              <img src="../images/estetica/perrito-entregado.jpg" alt="Perrito entregado feliz a su dueña en Pelitos Estética" width="1600" height="2133" loading="lazy" decoding="async" />
+              <img src="../images/estetica/perrito-entregado.jpg" alt="Perrito entregado feliz a su dueña en Pelitos Estética" width="960" height="1280" loading="lazy" decoding="async" />
               <div class="galeria-card-overlay">
                 <h4>Consentido en Familia</h4>
                 <p>Limpio, perfumado y feliz.</p>
@@ -2714,6 +2804,7 @@
       var texto = btn.querySelector('[data-texto-boton]');
 
       function abrir() {
+        panel.removeAttribute('inert');
         panel.classList.add('abierto');
         panel.style.maxHeight = panel.scrollHeight + 'px';
         btn.classList.add('abierto');
@@ -2731,6 +2822,7 @@
         btn.classList.remove('abierto');
         btn.setAttribute('aria-expanded', 'false');
         panel.setAttribute('aria-hidden', 'true');
+        panel.setAttribute('inert', '');
         if (texto) texto.textContent = 'Ver productos y herramientas utilizadas';
       }
       /* Al terminar de abrir, se quita el límite para que nunca se corte el contenido */
@@ -2755,6 +2847,7 @@
         var textoAccion = btnMenu.querySelector('[data-texto-accion-menu]');
 
         function abrirMenu() {
+          panelMenu.removeAttribute('inert');
           panelMenu.classList.add('abierto');
           btnMenu.classList.add('abierto');
           btnMenu.setAttribute('aria-expanded', 'true');
@@ -2771,6 +2864,7 @@
           btnMenu.classList.remove('abierto');
           btnMenu.setAttribute('aria-expanded', 'false');
           panelMenu.setAttribute('aria-hidden', 'true');
+          panelMenu.setAttribute('inert', '');
           if (textoBtn) textoBtn.textContent = 'Ver Catálogo y Menú Oficial Completo';
           if (textoAccion) textoAccion.textContent = 'Desplegar contenido';
         }

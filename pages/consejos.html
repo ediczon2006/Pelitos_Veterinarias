@@ -11,11 +11,8 @@
          Cuando alguien pega el enlace de la pagina, se muestra la
          imagen images/logo/compartir.jpg con este titulo y texto.
 
-         IMPORTANTE: cuando ya tenga su dominio propio (por ejemplo
-         ) reemplace el valor de
-         og:image y og:url por la direccion completa, asi:
-         content="images/logo/compartir.jpg"
-         Facebook y WhatsApp necesitan la direccion completa, no la ruta corta.
+         NOTA: al publicar en tu dominio propio, puedes actualizar og:image
+         a la URL absoluta (https://tu-dominio/images/logo/compartir.jpg).
          ============================================================ -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pelitos Veterinaria" />
@@ -47,11 +44,56 @@
 
   <!-- Marca que el JavaScript esta activo, para que las animaciones no parpadeen. -->
   <script>document.documentElement.classList.add("js-din");</script>
+
+  <!-- Datos estructurados SEO local (solo datos reales de Pelitos Veterinaria) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VeterinaryCare",
+    "name": "Pelitos Veterinaria",
+    "slogan": "Expertos en cuidar a quien más te ama",
+    "telephone": "+51 939 356 376",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jr. Leoncio Prado N.° 1336",
+      "addressLocality": "Huánuco",
+      "addressRegion": "Huánuco",
+      "addressCountry": "PE"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Huánuco"
+    },
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=Jr.+Leoncio+Prado+1336+Hu%C3%A1nuco",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "08:30",
+        "closes": "20:00"
+      }
+    ],
+    "sameAs": [
+      "https://www.facebook.com/share/1BjPfe6Rkg/",
+      "https://www.instagram.com/pelitosveterinaria",
+      "https://www.tiktok.com/@pelitosveterinaria",
+      "https://youtube.com/@pelitosveterinaria"
+    ],
+    "description": "Consejos prácticos de salud, alimentación, vacunación y cuidado preventivo para perros y gatos preparados por Pelitos Veterinaria en Huánuco."
+  }
+  </script>
 </head>
 <body data-pagina="consejos">
   <a class="solo-lectores" href="#contenido">Saltar al contenido principal</a>
 
-  <header class="header">
+  <header class="header" id="header">
     <div class="header__inner">
       <a class="logo" href="../index.html" aria-label="Pelitos Veterinaria — Inicio">
         <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
@@ -64,7 +106,7 @@
         <a href="productos.html">PetShop</a>
         <a href="laboratorio.html">Laboratorio</a>
         <a href="nosotros.html">Nosotros</a>
-        <a class="activo" href="consejos.html">Consejos Pelitos</a>
+        <a class="activo" href="consejos.html" aria-current="page">Consejos Pelitos</a>
         <a href="contacto.html">Contacto</a>
       </nav>
 
@@ -87,7 +129,7 @@
       <a href="productos.html">PetShop</a>
       <a href="laboratorio.html">Laboratorio</a>
       <a href="nosotros.html">Nosotros</a>
-      <a class="activo" href="consejos.html">Consejos Pelitos</a>
+      <a class="activo" href="consejos.html" aria-current="page">Consejos Pelitos</a>
       <a href="contacto.html">Contacto</a>
       <a href="login.html" class="nav-movil__auth" id="nav-movil-auth">👤 Iniciar Sesión / Mi Cuenta</a>
       <a class="btn btn--dorado" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Reservar cita</a>
@@ -132,7 +174,7 @@
               <li>Antipulgas y garrapatas: revisión mensual, sobre todo en temporada de calor.</li>
               <li>Si hay diarrea, vómitos o pérdida de peso, no esperes al siguiente ciclo: trae a tu mascota a consulta.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCada%20cu%C3%A1nto%20debo%20desparasitar%20a%20mi%20mascota%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCada%20cu%C3%A1nto%20debo%20desparasitar%20a%20mi%20mascota%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="cachorros">
@@ -150,7 +192,7 @@
               <li>Antirrábica según la edad indicada por el médico veterinario.</li>
               <li>Evita paseos y contacto con otros perros hasta terminar el esquema.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFQu%C3%A9%20vacunas%20necesita%20un%20cachorro%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFQu%C3%A9%20vacunas%20necesita%20un%20cachorro%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="emergencias">
@@ -168,7 +210,7 @@
               <li>Dificultad para respirar, encías pálidas o muy rojas, temblores.</li>
               <li>Cojera repentina, golpes, caídas o sospecha de que comió algo tóxico.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCu%C3%A1ndo%20debo%20llevar%20a%20mi%20mascota%20al%20veterinario%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCu%C3%A1ndo%20debo%20llevar%20a%20mi%20mascota%20al%20veterinario%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="nutricion">
@@ -186,7 +228,7 @@
               <li>Los snacks no deben pasar del 10 % de las calorías del día.</li>
               <li>Agua fresca y limpia siempre disponible: es parte de la dieta.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCu%C3%A1nto%20alimento%20le%20corresponde%20a%20mi%20mascota%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCu%C3%A1nto%20alimento%20le%20corresponde%20a%20mi%20mascota%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="nutricion">
@@ -204,7 +246,7 @@
               <li>Huesos cocidos: se astillan y pueden perforar el intestino.</li>
               <li>Xilitol (chicles y dulces sin azúcar) y masa de pan cruda.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Alimentos%20de%20casa%20que%20son%20peligrosos" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Alimentos%20de%20casa%20que%20son%20peligrosos" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="estetica">
@@ -222,7 +264,7 @@
               <li>Nunca uses shampoo humano: el pH de su piel es distinto.</li>
               <li>Corte de uñas y limpieza de oídos cada 4 a 6 semanas.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCada%20cu%C3%A1nto%20ba%C3%B1ar%20y%20cepillar%20a%20mi%20perro%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20%C2%BFCada%20cu%C3%A1nto%20ba%C3%B1ar%20y%20cepillar%20a%20mi%20perro%3F" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="prevencion">
@@ -240,7 +282,7 @@
               <li>Mal aliento persistente no es normal: es señal de revisión.</li>
               <li>Profilaxis dental cuando el médico veterinario lo indique.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Cuidado%20dental%3A%20el%20problema%20m%C3%A1s%20ignorado" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Cuidado%20dental%3A%20el%20problema%20m%C3%A1s%20ignorado" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="cachorros">
@@ -258,7 +300,7 @@
               <li>Socialización progresiva recién después del esquema de vacunas.</li>
               <li>Primera consulta y control de peso durante la primera semana.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Primeros%20d%C3%ADas%20del%20cachorro%20en%20casa" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Primeros%20d%C3%ADas%20del%20cachorro%20en%20casa" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
           <article class="consejo-card" data-tema="emergencias">
@@ -276,7 +318,7 @@
               <li>Si jadea sin parar, se tambalea o tiene la lengua muy roja: sombra, agua fresca y ven de inmediato.</li>
               <li>No lo cubras con hielo: enfría con agua a temperatura ambiente.</li>
               </ul>
-              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Golpe%20de%20calor%3A%20c%C3%B3mo%20actuar" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="enlace-flecha" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20tengo%20una%20consulta%3A%20Golpe%20de%20calor%3A%20c%C3%B3mo%20actuar" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </article>
 

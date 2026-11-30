@@ -1,21 +1,42 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model
+// Modelo de Datos Asumido (Assumed Data Model)
 // ===============================================================
 //
-// Application: Pelitos Veterinaria & Estética (Huánuco, Perú)
-// This security rules file assumes the following data structures and collections.
+// Aplicación: Pelitos Veterinaria & Estética (Huánuco, Perú)
+// Este archivo define las reglas de seguridad de Cloud Firestore
+// alineadas al flujo real de Firebase Authentication en
+// `js/firebase-app-db.js` y `js/main.js` (Bloque 2).
 //
-// ARQUITECTURA DE SEGURIDAD (ANTI-ABUSO):
-//   - Denegación por defecto en toda la base de datos (Default Deny).
-//   - Cero lecturas o escrituras públicas sin autenticación (elimina abuso de cuota y spam).
-//   - Los visitantes web obtienen una sesión ligera mediante Firebase Anonymous Auth
-//     (protegida con Firebase App Check en consola) antes de leer catálogo/reseñas
-//     o registrar citas y triajes de Pelitos IA.
-//   - Los administradores se autentican únicamente mediante Custom Claims firmados
-//     (`admin == true` o `role == 'admin'`) emitidos desde servidor con Firebase Admin SDK.
-//   - Todas las marcas de creación (`createdAt`) exigen `serverTimestamp()` (`request.time`).
+// ARQUITECTURA DE SEGURIDAD (DEFENSA EN PROFUNDIDAD):
+//   - Denegación por defecto al final del archivo (`allow read, write: if false;`).
+//   - Bloqueo total de perfiles privados (`usuarios/{userId}`) hasta verificar el
+//     correo electrónico de forma real (`request.auth.token.email_verified == true`).
+//   - Anonymous Auth perezoso (solo al enviar citas o triajes de Pelitos IA sin
+//     sesión de cliente), sin exigir sesión anónima para lecturas públicas del
+//     catálogo (`servicios`, `productos`) ni de reseñas aprobadas (`resenas`).
+//   - Los administradores se autentican exclusivamente mediante Custom Claims
+//     firmados en el JWT (`admin == true` o `role == 'admin'`) emitidos con
+//     Firebase Admin SDK; jamás se confía en campos editables del documento.
+//   - Todas las marcas `createdAt` exigen `serverTimestamp()` (`request.time`)
+//     y las actualizaciones validan `updatedAt == request.time` cuando se modifica.
+//   - Validación estricta de esquema (Validator Function Pattern) tanto en
+//     `create` como en `update`, con límites de longitud contra abuso/DoS.
+//
+// Collection: usuarios
+// Document ID: {userId} (coincide con request.auth.uid; requiere cuenta no anónima)
+// Fields:
+//   - nombre: string (required, 2-80 chars trimmed) - Nombre completo del tutor
+//   - email: string (required, 5-120 chars, valid email, minúsculas, immutable para no-admin)
+//   - telefono: string (optional, ausente/deleteField(), vacío o teléfono válido 7-20 chars)
+//   - mascota: string (optional, ausente/deleteField() o 1-60 chars trimmed)
+//   - raza: string (optional, ausente/deleteField() o 1-60 chars trimmed)
+//   - edad: string (optional, ausente/deleteField() o 1-30 chars trimmed)
+//   - rol: string (required, enum: ['cliente', 'admin', 'veterinario'], 'cliente' en creación, immutable para no-admin)
+//   - verificado: bool (required; en creación == isEmailVerified(); en update no-admin == true con correo verificado)
+//   - createdAt: timestamp (required, immutable, == request.time en creación)
+//   - updatedAt: timestamp (optional solo en actualización, == request.time al modificarse)
 //
 // Collection: citas
 // Document ID: {citaId} (auto-generated document ID)
@@ -24,40 +45,38 @@ rules_version = '2';
 //   - telefono: string (required, 7-20 chars, valid phone regex) - Teléfono celular o WhatsApp
 //   - mascota: string (required, 1-60 chars trimmed) - Nombre o descripción de la mascota
 //   - servicio: string (required, enum de servicios oficiales) - Servicio solicitado
-//   - fecha: string/timestamp (required, YYYY-MM-DD / ISO-8601 <= 30 chars o timestamp) - Fecha de la cita
+//   - fecha: string/timestamp (required, YYYY-MM-DD / ISO-8601 <= 30 chars o timestamp)
 //   - hora: string (required, 3-25 chars trimmed) - Hora de la solicitud o turno
 //   - mensaje: string (optional, 0-600 chars) - Nota o motivo adicional
 //   - status: string (required, enum: ['pendiente', 'confirmada', 'en_proceso', 'completada', 'cancelada'])
 //   - userId: string (required, 1-128 chars, immutable, == request.auth.uid en creación)
 //   - createdAt: timestamp (required, immutable, == request.time en creación)
-//   - updatedAt: timestamp (optional solo en actualización, == request.time)
+//   - updatedAt: timestamp (optional solo en actualización, == request.time al modificarse)
 //
-// Collection: usuarios
-// Document ID: {userId} (strictly matches request.auth.uid; requiere cuenta no anónima)
+// Collection: ia_consultas
+// Document ID: {consultaId} (auto-generated document ID)
 // Fields:
-//   - nombre: string (required, 2-80 chars trimmed) - Nombre completo del tutor
-//   - email: string (required, 5-100 chars, valid email, immutable para no-admin)
-//   - telefono: string (optional, vacío o teléfono válido 7-20 chars) - Celular o WhatsApp
-//   - mascota: string (optional, 1-60 chars trimmed) - Nombre principal de la mascota
-//   - raza: string (optional, 1-60 chars trimmed) - Especie y raza de la mascota
-//   - edad: string (optional, 1-30 chars trimmed) - Edad aproximada de la mascota
-//   - rol: string (required, enum: ['cliente', 'admin', 'veterinario'], 'cliente' en creación, immutable para no-admin)
-//   - verificado: bool (required, false en creación, immutable para no-admin)
+//   - tipoMascota: string (required, 1-60 chars trimmed) - Especie detectada
+//   - sintomas: string (required, 1-1000 chars trimmed) - Signos clínicos resumidos en texto
+//   - urgencia: string (required, 1-80 chars trimmed) - Clasificación de triaje (Verde/Amarillo/Rojo)
+//   - servicioSugerido: string (required, 1-100 chars trimmed) - Especialidad sugerida
+//   - resumen: string (optional, 0-2000 chars) - Pre-ficha clínica sintetizada
+//   - userId: string (required, 1-128 chars, immutable, == request.auth.uid en creación)
 //   - createdAt: timestamp (required, immutable, == request.time en creación)
-//   - updatedAt: timestamp (optional solo en actualización, == request.time)
+//   - updatedAt: timestamp (optional solo en actualización admin, == request.time al modificarse)
 //
 // Collection: resenas
 // Document ID: {resenaId} (auto-generated document ID)
 // Fields:
 //   - nombre: string (required, 2-60 chars trimmed) - Nombre público del tutor
 //   - texto: string (required, 10-500 chars trimmed) - Testimonio del servicio
-//   - estrellas: int (required, integer between 1 and 5) - Calificación en estrellas
+//   - estrellas: int (required, entero entre 1 y 5) - Calificación en estrellas
 //   - mascota: string (optional, 1-60 chars trimmed) - Nombre y raza de la mascota
 //   - status: string (required, enum: ['pendiente', 'aprobada', 'rechazada'], 'pendiente' en creación)
 //   - userId: string (required, 1-128 chars, immutable, == request.auth.uid en creación)
 //   - fecha: string/timestamp (optional, YYYY-MM-DD / ISO-8601 <= 30 chars o timestamp)
 //   - createdAt: timestamp (required, immutable, == request.time en creación)
-//   - updatedAt: timestamp (optional solo en actualización, == request.time)
+//   - updatedAt: timestamp (optional solo en actualización, == request.time al modificarse)
 //
 // Collection: servicios
 // Document ID: {servicioId} (slug o ID único)
@@ -71,10 +90,10 @@ rules_version = '2';
 //   - precio: number (optional, >= 0 and <= 100000) - Precio base en soles
 //   - duracion: string (optional, 0-50 chars) - Duración estimada
 //   - destacado: bool (optional) - Si se resalta en portada
-//   - activo: bool (required) - Controla visibilidad para visitantes autenticados
+//   - activo: bool (required) - Estado de publicación en catálogo
 //   - beneficios: list (optional, <= 20 items) - Lista de beneficios incluidos
 //   - createdAt: timestamp (required, immutable, == request.time en creación)
-//   - updatedAt: timestamp (optional solo en actualización, == request.time)
+//   - updatedAt: timestamp (optional solo en actualización, == request.time al modificarse)
 //
 // Collection: productos
 // Document ID: {productoId} (slug o ID de producto)
@@ -91,39 +110,19 @@ rules_version = '2';
 //   - imagenReverso: string (optional, <= 255 chars, ruta local segura o URL https://)
 //   - destacado: bool (optional) - Si aparece destacado
 //   - stock: int (optional, >= 0 and <= 100000) - Unidades disponibles
-//   - activo: bool (required) - Controla visibilidad para visitantes autenticados
+//   - activo: bool (required) - Estado de publicación en catálogo
 //   - variantes: list (optional, <= 10 items) - Presentaciones o tamaños
 //   - ficha: map (optional, <= 20 keys permitidas con límites estrictos) - Ficha técnica
 //   - createdAt: timestamp (required, immutable, == request.time en creación)
-//   - updatedAt: timestamp (optional solo en actualización, == request.time)
+//   - updatedAt: timestamp (optional solo en actualización, == request.time al modificarse)
 //
-// Collection: ia_consultas
-// Document ID: {consultaId} (auto-generated document ID)
-// Fields:
-//   - tipoMascota: string (required, 1-60 chars trimmed) - Especie detectada
-//   - sintomas: string (required, 1-1000 chars trimmed) - Signos clínicos resumidos en texto
-//   - urgencia: string (required, 1-80 chars trimmed) - Clasificación de triaje (Verde/Amarillo/Rojo)
-//   - servicioSugerido: string (required, 1-100 chars trimmed) - Especialidad sugerida
-//   - resumen: string (optional, 0-2000 chars) - Pre-ficha clínica sintetizada
-//   - userId: string (required, 1-128 chars, immutable, == request.auth.uid en creación)
-//   - createdAt: timestamp (required, immutable, == request.time en creación)
-//
-// Otras colecciones (ej. admins, mascotas, analitica_eventos o subcolecciones):
-//   - Bloqueadas explícitamente por la regla raíz Default Deny (`allow read, write: false`).
+// Otras colecciones o subcolecciones no declaradas:
+//   - Bloqueadas explícitamente por la regla final Default Deny (`allow read, write: if false;`).
 //
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ===============================================================
-    // Default Deny Root
-    // ===============================================================
-    // Bloquea cualquier lectura o escritura en colecciones no declaradas
-    // (incluyendo futuras colecciones internas, subcolecciones o eventos de analítica).
-    match /{document=**} {
-      allow read, write: false;
-    }
 
     // ===============================================================
     // Helper Functions
@@ -134,17 +133,28 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Verifica que la cuenta autenticada NO sea anónima (para perfiles de tutor y roles admin)
-    function isNonAnonymous() {
-      return isAuthenticated() && (
-        !('firebase' in request.auth.token) ||
-        !('sign_in_provider' in request.auth.token.firebase) ||
-        request.auth.token.firebase.sign_in_provider != 'anonymous'
-      );
+    // Verifica si la sesión autenticada corresponde a Firebase Anonymous Auth
+    function isAnonymous() {
+      return isAuthenticated() &&
+             'firebase' in request.auth.token &&
+             'sign_in_provider' in request.auth.token.firebase &&
+             request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
 
-    // Verifica rol de administrador exclusivamente mediante Custom Claims firmados en el token JWT
-    // (emitidos desde backend con Firebase Admin SDK; sin correos hardcodeados ni campos de documento)
+    // Verifica que la cuenta autenticada NO sea anónima (para perfiles de tutor y roles admin)
+    function isNonAnonymous() {
+      return isAuthenticated() && !isAnonymous();
+    }
+
+    // Verifica cuenta real (no anónima) con correo confirmado por Firebase Authentication
+    function isEmailVerified() {
+      return isNonAnonymous() &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true;
+    }
+
+    // Verifica rol de administrador exclusivamente mediante Custom Claims firmados en el JWT
+    // (emitidos desde servidor con Firebase Admin SDK; sin correos hardcodeados ni campos de documento)
     function isAdmin() {
       return isNonAnonymous() && (
         ('admin' in request.auth.token && request.auth.token.admin == true) ||
@@ -190,6 +200,13 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
+    // Valida `updatedAt` en actualizaciones: si se modifica, debe ser exactamente `request.time`
+    // (impide falsificar fechas o eliminar un `updatedAt` existente)
+    function isValidUpdatedAt() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['updatedAt']) ||
+             ('updatedAt' in request.resource.data && request.resource.data.updatedAt == request.time);
+    }
+
     // Valida cadenas obligatorias con recorte de espacios y cota superior contra DoS
     function isValidString(val, minLen, maxLen) {
       return val is string &&
@@ -197,7 +214,7 @@ service cloud.firestore {
              val.size() <= maxLen;
     }
 
-    // Valida cadenas opcionales con límites de longitud
+    // Valida cadenas opcionales con límites de longitud (soporta ausencia o deleteField())
     function isValidOptionalString(data, field, minLen, maxLen) {
       return !(field in data) ||
              (data[field] is string &&
@@ -213,15 +230,15 @@ service cloud.firestore {
               data[field] <= maxVal);
     }
 
-    // Valida formato de correo electrónico
+    // Valida formato de correo electrónico (alineado con slice(0, 120) en frontend)
     function isValidEmail(email) {
       return email is string &&
              email.size() >= 5 &&
-             email.size() <= 100 &&
+             email.size() <= 120 &&
              email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
     }
 
-    // Valida número de teléfono (local o internacional con +51, entre 7 y 15 dígitos reales)
+    // Valida número de teléfono (local o internacional con +51, entre 7 y 15 dígitos reales, <= 20 chars)
     function isValidPhone(phone) {
       return phone is string &&
              phone.size() >= 7 &&
@@ -229,7 +246,7 @@ service cloud.firestore {
              phone.matches('^\\+?[0-9]([ -]*[0-9]){6,14}$');
     }
 
-    // Valida teléfono opcional (ausente, vacío o formato de teléfono válido)
+    // Valida teléfono opcional (ausente/deleteField(), vacío o formato de teléfono válido)
     function isValidOptionalPhone(data, field) {
       return !(field in data) ||
              (data[field] is string &&
@@ -262,7 +279,7 @@ service cloud.firestore {
       return !(field in data) || isValidImagePath(data[field]);
     }
 
-    // Valida que una marca temporal sea reciente (dentro de los últimos 5 minutos, nunca en el futuro)
+    // Valida que una marca temporal sea reciente (últimos 5 minutos, nunca en el futuro)
     function isRecent(time) {
       return time is timestamp &&
              time > request.time - duration.value(5, 'm') &&
@@ -299,10 +316,29 @@ service cloud.firestore {
     }
 
     // ===============================================================
-    // Domain Validators (usados obligatoriamente en create y update)
+    // Domain Validators (invocados obligatoriamente en create y update)
     // ===============================================================
 
-    // Validador de citas médicas y estéticas (alineado con js/firebase-app-db.js)
+    // Validador de perfiles de usuario (PII estricta, RBAC y soporte deleteField())
+    function validarUsuario(data) {
+      return hasRequiredFields(data, ['nombre', 'email', 'rol', 'verificado', 'createdAt']) &&
+             hasOnlyAllowedFields(data, [
+               'nombre', 'email', 'telefono', 'mascota', 'raza',
+               'edad', 'rol', 'verificado', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidString(data.nombre, 2, 80) &&
+             isValidEmail(data.email) &&
+             isValidOptionalPhone(data, 'telefono') &&
+             isValidOptionalString(data, 'mascota', 1, 60) &&
+             isValidOptionalString(data, 'raza', 1, 60) &&
+             isValidOptionalString(data, 'edad', 1, 30) &&
+             data.rol in ['cliente', 'admin', 'veterinario'] &&
+             data.verificado is bool &&
+             data.createdAt is timestamp &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Validador de citas médicas y estéticas (alineado con PelitosDB.guardarCita y sincronizarColaPendiente)
     function validarCita(data) {
       return hasRequiredFields(data, [
                'nombre', 'telefono', 'mascota', 'servicio',
@@ -339,26 +375,26 @@ service cloud.firestore {
              (prev == 'en_proceso' && next in ['completada', 'cancelada']);
     }
 
-    // Validador de perfiles de usuario (protección estricta de PII y RBAC)
-    function validarUsuario(data) {
-      return hasRequiredFields(data, ['nombre', 'email', 'rol', 'verificado', 'createdAt']) &&
-             hasOnlyAllowedFields(data, [
-               'nombre', 'email', 'telefono', 'mascota', 'raza',
-               'edad', 'rol', 'verificado', 'createdAt', 'updatedAt'
+    // Validador de registros de triaje clínico generados por Pelitos IA (alineado con guardarConsultaIA)
+    function validarIAConsulta(data) {
+      return hasRequiredFields(data, [
+               'tipoMascota', 'sintomas', 'urgencia', 'servicioSugerido', 'userId', 'createdAt'
              ]) &&
-             isValidString(data.nombre, 2, 80) &&
-             isValidEmail(data.email) &&
-             isValidOptionalPhone(data, 'telefono') &&
-             isValidOptionalString(data, 'mascota', 1, 60) &&
-             isValidOptionalString(data, 'raza', 1, 60) &&
-             isValidOptionalString(data, 'edad', 1, 30) &&
-             data.rol in ['cliente', 'admin', 'veterinario'] &&
-             data.verificado is bool &&
+             hasOnlyAllowedFields(data, [
+               'tipoMascota', 'sintomas', 'urgencia', 'servicioSugerido',
+               'resumen', 'userId', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidString(data.tipoMascota, 1, 60) &&
+             isValidString(data.sintomas, 1, 1000) &&
+             isValidString(data.urgencia, 1, 80) &&
+             isValidString(data.servicioSugerido, 1, 100) &&
+             isValidOptionalString(data, 'resumen', 0, 2000) &&
+             isValidString(data.userId, 1, 128) &&
              data.createdAt is timestamp &&
              (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
-    // Validador de testimonios y reseñas (alineado con obtenerResenas() en js/firebase-app-db.js)
+    // Validador de testimonios y reseñas (alineado con PelitosDB.obtenerResenas)
     function validarResena(data) {
       return hasRequiredFields(data, [
                'nombre', 'texto', 'estrellas', 'status', 'userId', 'createdAt'
@@ -439,83 +475,22 @@ service cloud.firestore {
              (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
-    // Validador de registros de triaje clínico generados por Pelitos IA (alineado con js/firebase-app-db.js)
-    function validarIAConsulta(data) {
-      return hasRequiredFields(data, [
-               'tipoMascota', 'sintomas', 'urgencia', 'servicioSugerido', 'userId', 'createdAt'
-             ]) &&
-             hasOnlyAllowedFields(data, [
-               'tipoMascota', 'sintomas', 'urgencia', 'servicioSugerido',
-               'resumen', 'userId', 'createdAt'
-             ]) &&
-             isValidString(data.tipoMascota, 1, 60) &&
-             isValidString(data.sintomas, 1, 1000) &&
-             isValidString(data.urgencia, 1, 80) &&
-             isValidString(data.servicioSugerido, 1, 100) &&
-             isValidOptionalString(data, 'resumen', 0, 2000) &&
-             isValidString(data.userId, 1, 128) &&
-             data.createdAt is timestamp;
-    }
-
     // ===============================================================
     // Rules by Collection
     // ===============================================================
 
     // ---------------------------------------------------------------
-    // 1. CITAS
-    // Reservas de citas médicas o estética canina (contiene PII: nombre, teléfono)
-    // ---------------------------------------------------------------
-    match /citas/{citaId} {
-      // Lectura: Solo administradores o el propio autor autenticado (sin acceso público)
-      allow read: if isAdmin() || isDocOwner();
-
-      // Crear: Requiere sesión Firebase Auth (Anónima + App Check o cuenta registrada),
-      // timestamp exacto de servidor y propiedad estricta `userId == request.auth.uid`.
-      allow create: if isAuthenticated() &&
-                       validarCita(request.resource.data) &&
-                       request.resource.data.createdAt == request.time &&
-                       !('updatedAt' in request.resource.data) &&
-                       (
-                         isAdmin() ||
-                         (
-                           request.resource.data.status == 'pendiente' &&
-                           uidUnchanged()
-                         )
-                       );
-
-      // Actualizar: Valida esquema, protege campos inmutables y restringe transiciones de estado.
-      allow update: if isAuthenticated() &&
-                       validarCita(request.resource.data) &&
-                       uidNotModified() &&
-                       areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
-                       (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time) &&
-                       (
-                         (
-                           isAdmin() &&
-                           validCitaStatusTransition()
-                         ) ||
-                         (
-                           isDocOwner() &&
-                           resource.data.status == 'pendiente' &&
-                           request.resource.data.status in ['pendiente', 'cancelada']
-                         )
-                       );
-
-      // Eliminar: Administradores siempre; el dueño solo si la cita sigue pendiente
-      allow delete: if isAdmin() ||
-                       (isDocOwner() && resource.data.status == 'pendiente');
-    }
-
-    // ---------------------------------------------------------------
-    // 2. USUARIOS
-    // Perfiles de tutores registrados (PII estricta; bloqueado a sesiones anónimas)
+    // 1. USUARIOS
+    // Perfiles privados de tutores (PII estricta; bloqueados hasta confirmar correo)
     // ---------------------------------------------------------------
     match /usuarios/{userId} {
-      // Lectura: Exclusivamente el titular de la cuenta (no anónimo) o administradores
-      allow read: if (isNonAnonymous() && isOwner(userId)) || isAdmin();
+      // Lectura: Exclusivamente administradores o el titular con correo REALMENTE verificado.
+      // Un usuario con correo no verificado NO puede leer su perfil privado en Firestore.
+      allow read: if isAdmin() || (isEmailVerified() && isOwner(userId));
 
-      // Crear: Solo cuenta no anónima para su propio UID, con rol 'cliente' y verificado false.
-      // Previene escalada de privilegios y suplantación de correo o verificación OTP.
+      // Crear: Permitido a cuenta no anónima para su propio UID (justo tras createUserWithEmailAndPassword
+      // o en creación diferida si ya verificó correo). Impide falsificar `verificado: true` antes de
+      // confirmar el correo en Firebase Auth, bloquea escalada de `rol` y valida el correo del token.
       allow create: if isNonAnonymous() &&
                        validarUsuario(request.resource.data) &&
                        request.resource.data.createdAt == request.time &&
@@ -525,25 +500,34 @@ service cloud.firestore {
                          (
                            isOwner(userId) &&
                            request.resource.data.rol == 'cliente' &&
-                           request.resource.data.verificado == false &&
+                           request.resource.data.verificado == isEmailVerified() &&
                            (
                              !('email' in request.auth.token) ||
-                             request.resource.data.email.lower() == request.auth.token.email.lower()
+                             (
+                               request.auth.token.email is string &&
+                               request.resource.data.email == request.auth.token.email.lower()
+                             )
                            )
                          )
                        );
 
-      // Actualizar: El titular puede editar datos de contacto/mascota sin tocar rol, email, verificado ni createdAt
-      allow update: if isNonAnonymous() &&
-                       validarUsuario(request.resource.data) &&
-                       areImmutableFieldsUnchanged(['createdAt']) &&
-                       (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time) &&
+      // Actualizar: Solo administradores o el titular con correo verificado (`isEmailVerified()`).
+      // Protege `rol`, `email` y `createdAt` como inmutables para no-admins; permite pasar
+      // `verificado` a `true` únicamente porque el JWT ya confirma `email_verified == true`,
+      // valida `updatedAt == request.time` y soporta `deleteField()` en campos opcionales.
+      allow update: if (
+                         isAdmin() &&
+                         validarUsuario(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['createdAt']) &&
+                         isValidUpdatedAt()
+                       ) ||
                        (
-                         isAdmin() ||
-                         (
-                           isOwner(userId) &&
-                           areImmutableFieldsUnchanged(['rol', 'email', 'verificado', 'createdAt'])
-                         )
+                         isEmailVerified() &&
+                         isOwner(userId) &&
+                         validarUsuario(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['rol', 'email', 'createdAt']) &&
+                         request.resource.data.verificado == true &&
+                         isValidUpdatedAt()
                        );
 
       // Eliminar: Exclusivo para administradores
@@ -551,17 +535,85 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // 3. RESEÑAS
+    // 2. CITAS
+    // Reservas de citas médicas o estética canina (contiene PII: nombre, teléfono)
+    // ---------------------------------------------------------------
+    match /citas/{citaId} {
+      // Lectura: Administradores o dueño autenticado. Si el dueño tiene cuenta real
+      // (no anónima), debe tener su correo verificado en Firebase Authentication.
+      allow read: if isAdmin() ||
+                     (isDocOwner() && (isAnonymous() || isEmailVerified()));
+
+      // Crear: Compatible con `PelitosDB.guardarCita` y `sincronizarColaPendiente`.
+      // Exige sesión autenticada, esquema estricto, estado inicial 'pendiente',
+      // propiedad `userId == request.auth.uid` y `createdAt == request.time`.
+      allow create: if isAuthenticated() &&
+                       validarCita(request.resource.data) &&
+                       request.resource.data.createdAt == request.time &&
+                       !('updatedAt' in request.resource.data) &&
+                       (
+                         isAdmin() ||
+                         (
+                           request.resource.data.status == 'pendiente' &&
+                           uidUnchanged()
+                         )
+                       );
+
+      // Actualizar: Exclusivo para administradores con validación completa y control de transiciones
+      allow update: if isAdmin() &&
+                       validarCita(request.resource.data) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+                       validCitaStatusTransition() &&
+                       isValidUpdatedAt();
+
+      // Eliminar: Exclusivo para administradores
+      allow delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------
+    // 3. IA_CONSULTAS
+    // Registros de triaje clínico generados por Pelitos IA
+    // ---------------------------------------------------------------
+    match /ia_consultas/{consultaId} {
+      // Lectura: Exclusiva para administradores
+      allow read: if isAdmin();
+
+      // Crear: Compatible con `PelitosDB.guardarConsultaIA`.
+      // Requiere sesión autenticada, esquema estricto, `userId == request.auth.uid`
+      // y marca temporal exacta de servidor `createdAt == request.time`.
+      allow create: if isAuthenticated() &&
+                       validarIAConsulta(request.resource.data) &&
+                       request.resource.data.createdAt == request.time &&
+                       !('updatedAt' in request.resource.data) &&
+                       (
+                         isAdmin() ||
+                         uidUnchanged()
+                       );
+
+      // Actualizar: Exclusivo para administradores con validación de esquema e inmutabilidad
+      allow update: if isAdmin() &&
+                       validarIAConsulta(request.resource.data) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+                       isValidUpdatedAt();
+
+      // Eliminar: Exclusivo para administradores
+      allow delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------
+    // 4. RESEÑAS
     // Testimonios moderados de clientes (sin PII sensible)
     // ---------------------------------------------------------------
     match /resenas/{resenaId} {
-      // Lectura: Visitantes autenticados (Anonymous Auth + App Check o registrados) solo ven
-      // reseñas con status == 'aprobada' (alineado con obtenerResenas()); autores ven la suya; admins ven todas.
-      allow read: if isAdmin() ||
-                     (isAuthenticated() && resource.data.status == 'aprobada') ||
-                     isDocOwner();
+      // Lectura: Pública exclusivamente para reseñas con `status == 'aprobada'`
+      // (compatible con `PelitosDB.obtenerResenas` sin requerir sesión anónima),
+      // o completa para administradores con fines de moderación.
+      allow read: if resource.data.status == 'aprobada' || isAdmin();
 
-      // Crear: Requiere autenticación (bloquea spam no autenticado), estado inicial 'pendiente' y serverTimestamp
+      // Crear: Requiere autenticación (evita spam anónimo no autenticado), estado inicial
+      // 'pendiente', esquema estricto y `createdAt == request.time`.
       allow create: if isAuthenticated() &&
                        validarResena(request.resource.data) &&
                        request.resource.data.createdAt == request.time &&
@@ -574,28 +626,27 @@ service cloud.firestore {
                          )
                        );
 
-      // Actualizar: Moderación exclusiva para administradores, protegiendo autoría y fecha original
+      // Actualizar: Moderación exclusiva para administradores
       allow update: if isAdmin() &&
                        validarResena(request.resource.data) &&
                        uidNotModified() &&
                        areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
                        validResenaStatusTransition() &&
-                       (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+                       isValidUpdatedAt();
 
       // Eliminar: Exclusivo para administradores
       allow delete: if isAdmin();
     }
 
     // ---------------------------------------------------------------
-    // 4. SERVICIOS Y PRODUCTOS
-    // Catálogo de clínica y PetShop (solo ítems activos para visitantes autenticados)
+    // 5. SERVICIOS Y PRODUCTOS
+    // Catálogo público de clínica veterinaria y PetShop (sin PII)
     // ---------------------------------------------------------------
     match /servicios/{servicioId} {
-      // Lectura: Visitantes autenticados solo pueden leer servicios con activo == true; admins leen todos
-      allow read: if isAdmin() ||
-                     (isAuthenticated() && resource.data.activo == true);
+      // Lectura pública de catálogo
+      allow read: if true;
 
-      // Escritura: Exclusiva para administradores con validación de esquema y timestamp de servidor
+      // Escritura exclusiva para administradores con validación de esquema
       allow create: if isAdmin() &&
                        validarServicio(request.resource.data, servicioId) &&
                        request.resource.data.createdAt == request.time &&
@@ -604,17 +655,16 @@ service cloud.firestore {
       allow update: if isAdmin() &&
                        validarServicio(request.resource.data, servicioId) &&
                        areImmutableFieldsUnchanged(['createdAt']) &&
-                       (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+                       isValidUpdatedAt();
 
       allow delete: if isAdmin();
     }
 
     match /productos/{productoId} {
-      // Lectura: Visitantes autenticados solo pueden leer productos con activo == true; admins leen todos
-      allow read: if isAdmin() ||
-                     (isAuthenticated() && resource.data.activo == true);
+      // Lectura pública de catálogo
+      allow read: if true;
 
-      // Escritura: Exclusiva para administradores con validación de esquema, ficha y timestamp de servidor
+      // Escritura exclusiva para administradores con validación de esquema y ficha técnica
       allow create: if isAdmin() &&
                        validarProducto(request.resource.data, productoId) &&
                        request.resource.data.createdAt == request.time &&
@@ -623,34 +673,18 @@ service cloud.firestore {
       allow update: if isAdmin() &&
                        validarProducto(request.resource.data, productoId) &&
                        areImmutableFieldsUnchanged(['createdAt']) &&
-                       (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+                       isValidUpdatedAt();
 
       allow delete: if isAdmin();
     }
 
-    // ---------------------------------------------------------------
-    // 5. IA_CONSULTAS
-    // Registro inmutable de triajes de síntomas generados por Pelitos IA
-    // ---------------------------------------------------------------
-    match /ia_consultas/{consultaId} {
-      // Lectura: Solo administradores o el propio autor autenticado
-      allow read: if isAdmin() || isDocOwner();
-
-      // Crear: Requiere autenticación (Anonymous Auth + App Check o cuenta registrada),
-      // timestamp exacto de servidor y propiedad `userId == request.auth.uid`.
-      allow create: if isAuthenticated() &&
-                       validarIAConsulta(request.resource.data) &&
-                       request.resource.data.createdAt == request.time &&
-                       (
-                         isAdmin() ||
-                         uidUnchanged()
-                       );
-
-      // Actualizar: Bloqueado permanentemente (auditoría clínica inmutable)
-      allow update: if false;
-
-      // Eliminar: Exclusivo para administradores
-      allow delete: if isAdmin();
+    // ===============================================================
+    // Default Deny (Denegación por defecto)
+    // ===============================================================
+    // Bloquea cualquier lectura o escritura en colecciones no declaradas,
+    // futuras colecciones internas o subcolecciones.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

@@ -11,11 +11,8 @@
          Cuando alguien pega el enlace de la pagina, se muestra la
          imagen images/logo/compartir.jpg con este titulo y texto.
 
-         IMPORTANTE: cuando ya tenga su dominio propio (por ejemplo
-         ) reemplace el valor de
-         og:image y og:url por la direccion completa, asi:
-         content="images/logo/compartir.jpg"
-         Facebook y WhatsApp necesitan la direccion completa, no la ruta corta.
+         NOTA: al publicar en tu dominio propio, puedes actualizar og:image
+         a la URL absoluta (https://tu-dominio/images/logo/compartir.jpg).
          ============================================================ -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pelitos Veterinaria" />
@@ -48,11 +45,56 @@
 
   <!-- Marca que el JavaScript esta activo, para que las animaciones no parpadeen. -->
   <script>document.documentElement.classList.add("js-din");</script>
+
+  <!-- Datos estructurados SEO local (solo datos reales de Pelitos Veterinaria) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VeterinaryCare",
+    "name": "Pelitos Veterinaria",
+    "slogan": "Expertos en cuidar a quien más te ama",
+    "telephone": "+51 939 356 376",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jr. Leoncio Prado N.° 1336",
+      "addressLocality": "Huánuco",
+      "addressRegion": "Huánuco",
+      "addressCountry": "PE"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Huánuco"
+    },
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=Jr.+Leoncio+Prado+1336+Hu%C3%A1nuco",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "08:30",
+        "closes": "20:00"
+      }
+    ],
+    "sameAs": [
+      "https://www.facebook.com/share/1BjPfe6Rkg/",
+      "https://www.instagram.com/pelitosveterinaria",
+      "https://www.tiktok.com/@pelitosveterinaria",
+      "https://youtube.com/@pelitosveterinaria"
+    ],
+    "description": "Conoce al equipo profesional de Pelitos Veterinaria en Jr. Leoncio Prado N.° 1336, Huánuco: médicos veterinarios, groomer certificada y equipo de atención."
+  }
+  </script>
 </head>
 <body data-pagina="nosotros">
   <a class="solo-lectores" href="#contenido">Saltar al contenido principal</a>
 
-  <header class="header">
+  <header class="header" id="header">
     <div class="header__inner">
       <a class="logo" href="../index.html" aria-label="Pelitos Veterinaria — Inicio">
         <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
@@ -64,7 +106,7 @@
         <a href="estetica.html">Estética</a>
         <a href="productos.html">PetShop</a>
         <a href="laboratorio.html">Laboratorio</a>
-        <a class="activo" href="nosotros.html">Nosotros</a>
+        <a class="activo" href="nosotros.html" aria-current="page">Nosotros</a>
         <a href="consejos.html">Consejos Pelitos</a>
         <a href="contacto.html">Contacto</a>
       </nav>
@@ -87,7 +129,7 @@
       <a href="estetica.html">Estética</a>
       <a href="productos.html">PetShop</a>
       <a href="laboratorio.html">Laboratorio</a>
-      <a class="activo" href="nosotros.html">Nosotros</a>
+      <a class="activo" href="nosotros.html" aria-current="page">Nosotros</a>
       <a href="consejos.html">Consejos Pelitos</a>
       <a href="contacto.html">Contacto</a>
       <a href="login.html" class="nav-movil__auth" id="nav-movil-auth">👤 Iniciar Sesión / Mi Cuenta</a>
@@ -124,10 +166,10 @@
         <div class="vets__contenido reveal">
           <div class="vets__fotos">
             <figure>
-              <img src="../images/equipo/esther.jpg" alt="Dra. Esther Jannet García Alegre, Gerente General de Pelitos Veterinaria" loading="lazy" width="720" height="962" />
+              <img src="../images/equipo/esther.jpg" alt="Dra. Esther Jannet García Alegre, Gerente General de Pelitos Veterinaria" loading="lazy" width="1024" height="1536" />
             </figure>
             <figure>
-              <img src="../images/equipo/julia.jpg" alt="Julia Alegre Fernández, Médico Veterinario de Pelitos Veterinaria" loading="lazy" width="720" height="962" />
+              <img src="../images/equipo/julia.jpg" alt="Julia Alegre Fernández, Médico Veterinario de Pelitos Veterinaria" loading="lazy" width="854" height="1280" />
             </figure>
           </div>
           <h3 class="vets__saludo">¡Somos Esther y Julia!</h3>
@@ -149,7 +191,7 @@
 
         <article class="miembro miembro--izq reveal">
           <div class="miembro__foto">
-            <img src="../images/equipo/antonella.jpg" alt="Antonella Aseijas Fores, Grooming certificada · Pelitos Estética en Pelitos Veterinaria" loading="lazy" width="720" height="962" />
+            <img src="../images/equipo/antonella.jpg" alt="Antonella Aseijas Fores, Grooming certificada · Pelitos Estética en Pelitos Veterinaria" loading="lazy" width="1086" height="1128" />
           </div>
           <div class="miembro__texto">
             <h3 class="miembro__nombre">Antonella Aseijas Fores</h3>
@@ -159,7 +201,7 @@
         </article>
         <article class="miembro miembro--der reveal">
           <div class="miembro__foto">
-            <img src="../images/equipo/diego.jpg" alt="Diego Paul Ponce de León Cadillo, Asistente veterinario · Recepción en Pelitos Veterinaria" loading="lazy" width="720" height="962" />
+            <img src="../images/equipo/diego.jpg" alt="Diego Paul Ponce de León Cadillo, Asistente veterinario · Recepción en Pelitos Veterinaria" loading="lazy" width="1086" height="1248" />
           </div>
           <div class="miembro__texto">
             <h3 class="miembro__nombre">Diego Paul Ponce de León Cadillo</h3>
@@ -169,7 +211,7 @@
         </article>
         <article class="miembro miembro--izq reveal">
           <div class="miembro__foto">
-            <img src="../images/equipo/alex.jpg" alt="Alex Dionisio Modesto, Diseño gráfico y marketing en Pelitos Veterinaria" loading="lazy" width="720" height="962" />
+            <img src="../images/equipo/alex.jpg" alt="Alex Dionisio Modesto, Diseño gráfico y marketing en Pelitos Veterinaria" loading="lazy" width="1086" height="1448" />
           </div>
           <div class="miembro__texto">
             <h3 class="miembro__nombre">Alex Dionisio Modesto</h3>
@@ -194,12 +236,12 @@
           <ul class="lista-detalles-contacto">
             <li>
               <!-- Icono Pin Ubicación -->
-              <svg class="icono-contacto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <svg class="icono-contacto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
               <span>JR. Leoncio Prado 1336</span>
             </li>
             <li>
               <!-- Icono Teléfono -->
-              <svg class="icono-contacto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+              <svg class="icono-contacto-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
               <span>+51 939 356 376<br>+51 948 426 656</span>
             </li>
           </ul>
@@ -207,19 +249,19 @@
           <!-- Círculos de Redes Sociales -->
           <div class="redes-iconos-circulos">
             <a href="https://www.facebook.com/share/1BjPfe6Rkg/" target="_blank" rel="noopener noreferrer" class="circulo-red bg-facebook" aria-label="Facebook">
-              <svg viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
             </a>
             <a href="https://www.instagram.com/pelitosveterinaria" target="_blank" rel="noopener noreferrer" class="circulo-red bg-instagram" aria-label="Instagram">
-              <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
             </a>
             <a href="https://www.tiktok.com/@pelitosveterinaria" target="_blank" rel="noopener noreferrer" class="circulo-red bg-tiktok" aria-label="TikTok">
-              <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.01.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93v7.2c0 1.96-.5 3.95-1.53 5.56-1.03 1.63-2.6 2.85-4.46 3.4-1.85.55-3.86.58-5.74-.08-1.87-.66-3.48-1.95-4.5-3.64-1.02-1.69-1.38-3.72-1.12-5.67.26-1.96 1.19-3.79 2.65-5.11 1.46-1.33 3.33-2.12 5.3-2.32.18-.02.35-.02.53-.02v4.04c-.38-.05-.77-.07-1.15-.02-1.07.13-2.12.72-2.78 1.6-.66.88-.95 2.03-.83 3.12.12 1.09.7 2.1 1.55 2.76.84.67 1.96 1.01 3.05.9 1.08-.1 2.11-.64 2.78-1.49.67-.85.99-1.97.94-3.07V.02h2.24z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.01.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93v7.2c0 1.96-.5 3.95-1.53 5.56-1.03 1.63-2.6 2.85-4.46 3.4-1.85.55-3.86.58-5.74-.08-1.87-.66-3.48-1.95-4.5-3.64-1.02-1.69-1.38-3.72-1.12-5.67.26-1.96 1.19-3.79 2.65-5.11 1.46-1.33 3.33-2.12 5.3-2.32.18-.02.35-.02.53-.02v4.04c-.38-.05-.77-.07-1.15-.02-1.07.13-2.12.72-2.78 1.6-.66.88-.95 2.03-.83 3.12.12 1.09.7 2.1 1.55 2.76.84.67 1.96 1.01 3.05.9 1.08-.1 2.11-.64 2.78-1.49.67-.85.99-1.97.94-3.07V.02h2.24z"/></svg>
             </a>
             <a href="https://api.whatsapp.com/send?phone=51939356376" target="_blank" rel="noopener noreferrer" class="circulo-red bg-whatsapp" aria-label="WhatsApp Principal">
-              <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.487-1.761-1.66-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.487-1.761-1.66-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             </a>
             <a href="https://api.whatsapp.com/send?phone=51948426656" target="_blank" rel="noopener noreferrer" class="circulo-red bg-whatsapp" aria-label="WhatsApp Secundario">
-              <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.487-1.761-1.66-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.888-.788-1.487-1.761-1.66-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             </a>
           </div>
         </div>

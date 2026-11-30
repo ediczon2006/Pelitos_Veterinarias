@@ -44,30 +44,6 @@
 
   <!-- Marca que el JavaScript esta activo, para que las animaciones no parpadeen. -->
   <script>document.documentElement.classList.add("js-din");</script>
-  <!-- LIMPIEZA INMEDIATA Y RIGUROSA de sesiones falsas/demo sin verificación -->
-  <script>
-    (function () {
-      var K = "pelitos_usuario_sesion";
-      try {
-        var raw = localStorage.getItem(K);
-        if (raw) {
-          var u = JSON.parse(raw);
-          var n = (u && u.nombre  || "").toLowerCase();
-          var e = (u && u.email   || "").toLowerCase();
-          var m = (u && u.mascota || "").toLowerCase();
-          // Cualquier sesión previa sin verificación OTP o con nombres genéricos se elimina de inmediato
-          if (
-            !u || !u.verificado ||
-            n.indexOf("google") !== -1 || n.indexOf("demo") !== -1 || n.indexOf("cliente pelitos") !== -1 ||
-            e.indexOf("google@gmail.com") !== -1 || e.indexOf("ejemplo.com") !== -1 ||
-            m.indexOf("consentido") !== -1 || m.indexOf("mascota pelitos") !== -1
-          ) {
-            localStorage.removeItem(K);
-          }
-        }
-      } catch (_) {}
-    })();
-  </script>
 </head>
 <body data-pagina="acceso">
   <a class="solo-lectores" href="#contenido">Saltar al contenido principal</a>
@@ -91,8 +67,8 @@
       </nav>
 
       <div class="header__acciones">
-        <a class="header__btn-auth" id="header-btn-auth" href="login.html" title="Iniciar sesión o ver mi cuenta">
-          <span class="auth-icon-badge">👤</span>
+        <a class="header__btn-auth" id="header-btn-auth" href="login.html" aria-current="page" title="Iniciar sesión o ver mi cuenta">
+          <span class="auth-icon-badge" aria-hidden="true">👤</span>
           <span class="auth-label-text">Iniciar sesión</span>
         </a>
         <a class="btn btn--dorado btn--sm" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Reservar cita</a>
@@ -111,7 +87,7 @@
       <a href="nosotros.html">Nosotros</a>
       <a href="consejos.html">Consejos Pelitos</a>
       <a href="contacto.html">Contacto</a>
-      <a class="activo nav-movil__auth" id="nav-movil-auth" href="login.html" style="font-weight:800;">👤 Mi Cuenta (Iniciar Sesión)</a>
+      <a class="activo nav-movil__auth" id="nav-movil-auth" href="login.html" aria-current="page" style="font-weight:800;">👤 Mi Cuenta (Iniciar Sesión)</a>
       <a class="btn btn--dorado" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Reservar cita</a>
     </nav>
   </header>
@@ -121,7 +97,7 @@
     <section class="login-page-section">
       <div class="contenedor">
         <div class="login-split-card reveal">
-          
+
           <!-- Columna Izquierda: Información Empresarial / Beneficios -->
           <div class="login-split-info">
             <div class="login-info-header">
@@ -134,21 +110,21 @@
 
             <ul class="login-beneficios-lista">
               <li class="login-beneficio-item">
-                <div class="login-beneficio-icon">📅</div>
+                <div class="login-beneficio-icon" aria-hidden="true">📅</div>
                 <div class="login-beneficio-text">
                   <strong>Agenda tus Citas al Instante</strong>
                   <span>Reserva consultas médicas y turnos de grooming prioritarios sin filas.</span>
                 </div>
               </li>
               <li class="login-beneficio-item">
-                <div class="login-beneficio-icon">📋</div>
+                <div class="login-beneficio-icon" aria-hidden="true">📋</div>
                 <div class="login-beneficio-text">
                   <strong>Seguimiento de Vacunación</strong>
                   <span>Historial y alertas preventivas de vacunas y desparasitación para tu consentido.</span>
                 </div>
               </li>
               <li class="login-beneficio-item">
-                <div class="login-beneficio-icon">🛍️</div>
+                <div class="login-beneficio-icon" aria-hidden="true">🛍️</div>
                 <div class="login-beneficio-text">
                   <strong>Descuentos en PetShop</strong>
                   <span>Precios especiales en alimentos premium, accesorios y medicamentos.</span>
@@ -157,7 +133,7 @@
             </ul>
 
             <div style="background:#ffffff; border:1px solid var(--borde); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px;">
-              <span style="font-size:1.6rem;">🐾</span>
+              <span style="font-size:1.6rem;" aria-hidden="true">🐾</span>
               <div style="font-size:0.84rem; color:var(--texto-suave);">
                 <strong style="color:var(--morado); display:block;">Más de 500 mascotas atendidas</strong>
                 <span>Atención cálida, profesional y personalizada en Jr. Leoncio Prado 1336.</span>
@@ -169,73 +145,75 @@
           <div class="login-split-form-wrap">
             <div style="text-align:center; margin-bottom:18px;">
               <h2 id="auth-box-title" style="font-size:1.5rem; color:var(--morado);">Portal de clientes</h2>
-              <p id="auth-box-subtitle" style="font-size:0.86rem; color:var(--texto-suave); margin-top:4px;">Accede con tu correo o crea tu cuenta verificada</p>
+              <p id="auth-box-subtitle" style="font-size:0.86rem; color:var(--texto-suave); margin-top:4px;">Accede con tu correo verificado o crea tu cuenta</p>
             </div>
 
+            <!-- Alerta global accesible (icono + borde + texto, foco automático en error) -->
+            <div id="auth-global-alert" class="auth-alert" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
+
             <div class="auth-tabs" role="tablist" aria-label="Acceso o registro">
-              <button type="button" class="auth-tab activo" data-auth-tab="acceso" role="tab" aria-selected="true">Iniciar sesión</button>
-              <button type="button" class="auth-tab" data-auth-tab="registro" role="tab" aria-selected="false">Crear cuenta</button>
+              <button type="button" class="auth-tab activo" id="tab-acceso" data-auth-tab="acceso" role="tab" aria-selected="true" aria-controls="panel-acceso">Iniciar sesión</button>
+              <button type="button" class="auth-tab" id="tab-registro" data-auth-tab="registro" role="tab" aria-selected="false" aria-controls="panel-registro">Crear cuenta</button>
             </div>
 
             <!-- ===== Vista: iniciar sesión ===== -->
-            <div data-auth-vista="acceso">
-              <!-- Aviso de verificación real -->
+            <div data-auth-vista="acceso" id="panel-acceso" role="tabpanel" aria-labelledby="tab-acceso">
+              <!-- Aviso de verificación real por correo -->
               <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:14px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start; margin-bottom:16px;">
-                <span style="font-size:1.3rem; flex-shrink:0;">🛡️</span>
+                <span style="font-size:1.3rem; flex-shrink:0;" aria-hidden="true">🛡️</span>
                 <div style="font-size:0.82rem; color:#166534; line-height:1.55;">
-                  <strong style="display:block; margin-bottom:2px;">Datos 100% reales</strong>
-                  Usa tu correo y contraseña reales. El equipo de Pelitos verificará tu número de WhatsApp al agendar tu primera cita.
+                  <strong style="display:block; margin-bottom:2px;">Verificación real por correo electrónico</strong>
+                  Validamos tu cuenta con Firebase Authentication. Debes confirmar el enlace enviado a tu correo antes de acceder al panel privado.
                 </div>
               </div>
 
-            <!-- Formulario en la página -->
-            <form id="form-page-login" novalidate>
-              <!-- Campo trampa antispam / bot protection (oculto para humanos) -->
-              <input type="text" name="hp_login_security" id="hp-login" style="display:none!important;position:absolute;left:-9999px;opacity:0;" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <form id="form-page-login" novalidate>
+                <!-- Campo trampa antispam / bot protection (oculto para humanos) -->
+                <input type="text" name="hp_login_security" id="hp-login" style="display:none!important;position:absolute;left:-9999px;opacity:0;" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-              <div class="auth-form-group">
-                <label class="auth-label" for="page-email">Correo electrónico</label>
-                <div class="auth-input-wrap">
-                  <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                  <input class="auth-input" type="email" id="page-email" placeholder="tucorreo@ejemplo.com" required autocomplete="email" data-auth-validar="email" />
+                <div class="auth-form-group">
+                  <label class="auth-label" for="page-email">Correo electrónico</label>
+                  <div class="auth-input-wrap">
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <input class="auth-input" type="email" id="page-email" placeholder="tucorreo@ejemplo.com" required autocomplete="email" data-auth-validar="email" aria-describedby="page-email-pista" />
+                  </div>
+                  <span class="auth-pista" id="page-email-pista" data-auth-pista aria-live="polite"></span>
                 </div>
-                <span class="auth-pista" data-auth-pista></span>
-              </div>
 
-              <div class="auth-form-group">
-                <label class="auth-label" for="page-pass">Contraseña</label>
-                <div class="auth-input-wrap">
-                  <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  <input class="auth-input" type="password" id="page-pass" placeholder="••••••••" required autocomplete="current-password" data-auth-validar="clave" />
-                  <button type="button" class="auth-toggle-pass" data-toggle-for="page-pass" aria-label="Mostrar contraseña">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
+                <div class="auth-form-group">
+                  <label class="auth-label" for="page-pass">Contraseña</label>
+                  <div class="auth-input-wrap">
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <input class="auth-input" type="password" id="page-pass" placeholder="••••••••" required autocomplete="current-password" data-auth-validar="clave" aria-describedby="page-pass-pista" />
+                    <button type="button" class="auth-toggle-pass" data-toggle-for="page-pass" aria-label="Mostrar contraseña" aria-pressed="false">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                  <span class="auth-pista" id="page-pass-pista" data-auth-pista aria-live="polite"></span>
                 </div>
-                <span class="auth-pista" data-auth-pista></span>
-              </div>
 
-              <div class="auth-extra-row">
-                <label class="auth-remember">
-                  <input type="checkbox" id="page-remember" checked />
-                  <span>Recordar sesión</span>
-                </label>
-                <a href="#" class="auth-forgot-link" onclick="PelitosAuth.mostrarToast('Escríbenos por WhatsApp y restablecemos tu acceso', '🔑'); return false;">¿Olvidaste tu contraseña?</a>
-              </div>
+                <div class="auth-extra-row">
+                  <label class="auth-remember">
+                    <input type="checkbox" id="page-remember" checked />
+                    <span>Recordar sesión</span>
+                  </label>
+                  <button type="button" id="btn-olvide-clave" class="auth-forgot-link" data-auth-vista-btn="recuperar">¿Olvidaste tu contraseña?</button>
+                </div>
 
-              <button type="submit" class="btn-auth-submit">
-                <span>Iniciar sesión</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </button>
+                <button type="submit" class="btn-auth-submit" id="btn-submit-login">
+                  <span>Iniciar sesión</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
 
-              <p style="text-align:center; font-size:0.86rem; color:var(--texto-suave); margin-top:20px;">
-                ¿No tienes una cuenta aún?
-                <button type="button" class="auth-enlace" data-auth-tab="registro">Regístrate aquí</button>
-              </p>
-            </form>
+                <p style="text-align:center; font-size:0.86rem; color:var(--texto-suave); margin-top:20px;">
+                  ¿No tienes una cuenta aún?
+                  <button type="button" class="auth-enlace" data-auth-tab="registro">Regístrate aquí</button>
+                </p>
+              </form>
             </div>
 
             <!-- ===== Vista: crear cuenta ===== -->
-            <div data-auth-vista="registro" hidden>
+            <div data-auth-vista="registro" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" hidden>
               <form id="form-page-registro" novalidate>
                 <!-- Campo trampa antispam / bot protection (oculto para humanos) -->
                 <input type="text" name="hp_reg_security" id="hp-reg" style="display:none!important;position:absolute;left:-9999px;opacity:0;" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -243,50 +221,50 @@
                 <div class="auth-form-group">
                   <label class="auth-label" for="reg-nombre">Nombre y apellido</label>
                   <div class="auth-input-wrap">
-                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    <input class="auth-input" type="text" id="reg-nombre" placeholder="Ana Ramírez" required maxlength="80" autocomplete="name" data-auth-validar="nombre" />
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <input class="auth-input" type="text" id="reg-nombre" placeholder="Ana Ramírez" required maxlength="80" autocomplete="name" data-auth-validar="nombre" aria-describedby="reg-nombre-pista" />
                   </div>
-                  <span class="auth-pista" data-auth-pista></span>
+                  <span class="auth-pista" id="reg-nombre-pista" data-auth-pista aria-live="polite"></span>
                 </div>
 
                 <div class="auth-form-group">
                   <label class="auth-label" for="reg-email">Correo electrónico</label>
                   <div class="auth-input-wrap">
-                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    <input class="auth-input" type="email" id="reg-email" placeholder="tucorreo@ejemplo.com" required autocomplete="email" data-auth-validar="email" />
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <input class="auth-input" type="email" id="reg-email" placeholder="tucorreo@ejemplo.com" required autocomplete="email" data-auth-validar="email" aria-describedby="reg-email-pista" />
                   </div>
-                  <span class="auth-pista" data-auth-pista></span>
+                  <span class="auth-pista" id="reg-email-pista" data-auth-pista aria-live="polite"></span>
                 </div>
 
                 <div class="auth-form-group">
                   <label class="auth-label" for="reg-tel">Celular / WhatsApp</label>
                   <div class="auth-input-wrap">
-                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-                    <input class="auth-input" type="tel" id="reg-tel" placeholder="939356376" required maxlength="20" inputmode="tel" autocomplete="tel" data-auth-validar="telefono" />
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+                    <input class="auth-input" type="tel" id="reg-tel" placeholder="939356376" required maxlength="20" inputmode="tel" autocomplete="tel" data-auth-validar="telefono" aria-describedby="reg-tel-pista" />
                   </div>
-                  <span class="auth-pista" data-auth-pista></span>
+                  <span class="auth-pista" id="reg-tel-pista" data-auth-pista aria-live="polite"></span>
                 </div>
 
                 <div class="auth-form-group">
                   <label class="auth-label" for="reg-mascota">Nombre de tu mascota</label>
                   <div class="auth-input-wrap">
-                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><path d="M12 12c3 0 5 2.2 5 4.6 0 1.7-1.3 2.9-3 2.4-1.3-.4-2.7-.4-4 0-1.7.5-3-.7-3-2.4C7 14.2 9 12 12 12z"/></svg>
-                    <input class="auth-input" type="text" id="reg-mascota" placeholder="Luna" maxlength="60" />
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="9" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><path d="M12 12c3 0 5 2.2 5 4.6 0 1.7-1.3 2.9-3 2.4-1.3-.4-2.7-.4-4 0-1.7.5-3-.7-3-2.4C7 14.2 9 12 12 12z"/></svg>
+                    <input class="auth-input" type="text" id="reg-mascota" placeholder="Luna" maxlength="60" aria-describedby="reg-mascota-pista" />
                   </div>
-                  <span class="auth-pista" data-auth-pista>Opcional. Así abrimos su historia clínica.</span>
+                  <span class="auth-pista" id="reg-mascota-pista" data-auth-pista>Opcional. Así abrimos su historia clínica.</span>
                 </div>
 
                 <div class="auth-form-group">
                   <label class="auth-label" for="reg-pass">Crea tu contraseña</label>
                   <div class="auth-input-wrap">
-                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <input class="auth-input" type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" required autocomplete="new-password" data-auth-validar="clave-nueva" />
-                    <button type="button" class="auth-toggle-pass" data-toggle-for="reg-pass" aria-label="Mostrar contraseña">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <input class="auth-input" type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" required autocomplete="new-password" data-auth-validar="clave-nueva" aria-describedby="reg-pass-pista" />
+                    <button type="button" class="auth-toggle-pass" data-toggle-for="reg-pass" aria-label="Mostrar contraseña" aria-pressed="false">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     </button>
                   </div>
                   <span class="auth-fuerza" data-fuerza aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                  <span class="auth-pista" data-auth-pista></span>
+                  <span class="auth-pista" id="reg-pass-pista" data-auth-pista aria-live="polite"></span>
                 </div>
 
                 <label class="auth-remember" style="margin-bottom:16px">
@@ -294,9 +272,9 @@
                   <span>Acepto que Pelitos me contacte por WhatsApp para confirmar mis citas.</span>
                 </label>
 
-                <button type="submit" class="btn-auth-submit">
-                  <span>Crear mi cuenta</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                <button type="submit" class="btn-auth-submit" id="btn-submit-registro">
+                  <span>Crear mi cuenta y verificar correo</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </button>
 
                 <p style="text-align:center; font-size:0.86rem; color:var(--texto-suave); margin-top:20px;">
@@ -306,81 +284,97 @@
               </form>
             </div>
 
-            <!-- ===== Vista: Verificación de Código de Seguridad (OTP) ===== -->
-            <div data-auth-vista="verificacion" id="auth-vista-verificacion" hidden>
+            <!-- ===== Vista: Restablecer contraseña (Firebase Auth real) ===== -->
+            <div data-auth-vista="recuperar" id="auth-vista-recuperar" hidden>
               <div class="auth-otp-card">
                 <div class="auth-otp-header">
-                  <div class="auth-otp-header__icon">🛡️</div>
-                  <h3>Verificación de Seguridad</h3>
-                  <p>Para activar tu historia clínica real en Pelitos, ingresa el código de 6 dígitos enviado a tus canales oficiales.</p>
+                  <div class="auth-otp-header__icon" aria-hidden="true">🔑</div>
+                  <h3>Restablecer contraseña</h3>
+                  <p>Ingresa tu correo registrado y te enviaremos un enlace oficial de Firebase para crear una nueva contraseña.</p>
                 </div>
 
-                <!-- Destinos del código -->
-                <div class="auth-otp-destinos">
-                  <div class="auth-otp-destino-item">
-                    <span>📧 Correo registrado:</span>
-                    <strong id="otp-dest-email">tucorreo@ejemplo.com</strong>
+                <form id="form-page-reset" novalidate>
+                  <div class="auth-form-group">
+                    <label class="auth-label" for="reset-email">Correo electrónico registrado</label>
+                    <div class="auth-input-wrap">
+                      <svg class="auth-icon-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                      <input class="auth-input" type="email" id="reset-email" placeholder="tucorreo@ejemplo.com" required autocomplete="email" data-auth-validar="email" aria-describedby="reset-email-pista" />
+                    </div>
+                    <span class="auth-pista" id="reset-email-pista" data-auth-pista aria-live="polite"></span>
                   </div>
-                  <div class="auth-otp-destino-item">
-                    <span>📱 WhatsApp registrado:</span>
-                    <strong id="otp-dest-tel">+51 939 356 376</strong>
-                  </div>
-                </div>
 
-                <!-- Código de Seguridad OTP -->
-                <div class="auth-otp-banner-codigo">
-                  <span class="auth-otp-banner-codigo__label">Código de Seguridad Enviado</span>
-                  <span class="auth-otp-banner-codigo__num" id="otp-banner-code">••••••</span>
-                  <span class="auth-otp-banner-codigo__pista">Revisa tu WhatsApp o correo registrado &bull; Válido por 5 minutos</span>
-                  <div style="text-align:center; margin-top:6px;">
-                    <button type="button" id="btn-revelar-otp" style="background:none; border:none; color:var(--morado, #6c3991); font-size:0.75rem; text-decoration:underline; cursor:pointer; font-weight:600;">¿No te llegó? Ver código de verificación</button>
-                  </div>
-                </div>
-
-                <!-- 6 Casillas de código OTP -->
-                <div>
-                  <label class="auth-label" for="otp-digit-1" style="text-align:center; display:block; margin-bottom:8px;">Ingresa los 6 dígitos</label>
-                  <div class="auth-otp-inputs-grid" id="otp-inputs-wrap" role="group" aria-label="Código de verificación de 6 dígitos">
-                    <input type="text" id="otp-digit-1" class="auth-otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-otp-idx="0" autocomplete="one-time-code" aria-label="Dígito 1 de 6" />
-                    <input type="text" class="auth-otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-otp-idx="1" aria-label="Dígito 2 de 6" />
-                    <input type="text" class="auth-otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-otp-idx="2" aria-label="Dígito 3 de 6" />
-                    <input type="text" class="auth-otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-otp-idx="3" aria-label="Dígito 4 de 6" />
-                    <input type="text" class="auth-otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-otp-idx="4" aria-label="Dígito 5 de 6" />
-                    <input type="text" class="auth-otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-otp-idx="5" aria-label="Dígito 6 de 6" />
-                  </div>
-                  <div class="auth-otp-error" id="otp-status-msg" role="alert" aria-live="assertive"></div>
-                </div>
-
-                <!-- Acciones -->
-                <div class="auth-otp-acciones">
-                  <button type="button" class="btn-auth-submit" id="btn-verificar-otp">
-                    <span>Verificar Código y Entrar</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  <button type="submit" class="btn-auth-submit" id="btn-submit-reset">
+                    <span>Enviar enlace de recuperación</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </button>
+                </form>
 
-                  <a href="#" class="auth-btn-whatsapp-otp" id="btn-wa-otp" target="_blank" rel="noopener noreferrer">
-                    <span>💬 Confirmar y recibir por WhatsApp</span>
-                  </a>
-                </div>
-
-                <div class="auth-otp-links">
-                  <button type="button" id="btn-reenviar-otp">🔄 Reenviar nuevo código</button>
-                  <button type="button" id="btn-cancelar-otp">← Modificar mis datos</button>
+                <div class="auth-otp-links" style="justify-content:center;">
+                  <button type="button" id="btn-volver-login-reset" data-auth-tab="acceso">← Volver a Iniciar sesión</button>
                 </div>
               </div>
             </div>
 
-            <!-- ===== Vista: Dashboard de Cliente Conectado ===== -->
+            <!-- ===== Vista: Verificación Real por Correo Electrónico (Firebase Authentication) ===== -->
+            <div data-auth-vista="verificacion" id="auth-vista-verificacion" hidden>
+              <div class="auth-otp-card">
+                <div class="auth-otp-header">
+                  <div class="auth-otp-header__icon" aria-hidden="true">📧</div>
+                  <h3>Confirma tu correo electrónico</h3>
+                  <p>Por seguridad, tu acceso al panel privado permanece bloqueado hasta confirmar el enlace real enviado a tu bandeja de entrada.</p>
+                </div>
+
+                <!-- Correo destino real -->
+                <div class="auth-otp-destinos">
+                  <div class="auth-otp-destino-item">
+                    <span>📧 Correo pendiente de verificación:</span>
+                    <strong id="verify-dest-email"></strong>
+                  </div>
+                  <div class="auth-otp-destino-item">
+                    <span>🔒 Estado actual:</span>
+                    <strong id="verify-status-badge" style="color:#b45309;">No verificado (panel bloqueado)</strong>
+                  </div>
+                </div>
+
+                <!-- Instrucciones paso a paso -->
+                <ol class="auth-verify-pasos">
+                  <li>Abre tu correo y busca el mensaje de verificación de <strong>Pelitos Veterinaria</strong> (revisa también <em>Spam</em> o <em>Promociones</em>).</li>
+                  <li>Haz clic en el enlace oficial de confirmación dentro del correo.</li>
+                  <li>Regresa aquí y presiona <strong>"Ya verifiqué mi correo"</strong> para ingresar a tu panel.</li>
+                </ol>
+
+                <!-- Estado de verificación accesible -->
+                <div class="auth-verify-status" id="verify-status-msg" role="status" aria-live="polite" hidden></div>
+
+                <!-- Acciones reales -->
+                <div class="auth-otp-acciones">
+                  <button type="button" class="btn-auth-submit" id="btn-comprobar-verificacion">
+                    <span>Ya verifiqué mi correo — Continuar</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </button>
+
+                  <button type="button" class="dash-btn-secundario" id="btn-reenviar-verificacion" style="width:100%;">
+                    🔄 Reenviar correo de verificación
+                  </button>
+                </div>
+
+                <div class="auth-otp-links" style="justify-content:center;">
+                  <button type="button" id="btn-salir-verificacion">← Cerrar sesión y usar otro correo</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== Vista: Dashboard de Cliente Conectado (solo visible con emailVerified === true) ===== -->
             <div id="auth-panel-conectado" class="auth-panel-conectado" hidden>
               <!-- Tarjeta de Perfil del Tutor -->
               <div class="user-profile-card">
-                <div class="user-avatar-circle" id="dash-user-avatar"></div>
+                <div class="user-avatar-circle" id="dash-user-avatar" aria-hidden="true"></div>
                 <div class="user-profile-details">
-                  <span class="user-status-badge" style="background:#dcfce7; color:#15803d; border-color:#86efac;">🛡️ Tutor Verificado con Código OTP</span>
+                  <span class="user-status-badge" style="background:#dcfce7; color:#15803d; border-color:#86efac;">🛡️ Tutor con Correo Verificado</span>
                   <h3 id="dash-user-name"></h3>
                   <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
                     <span id="dash-user-email-wrap" style="font-size:0.78rem; background:#eff6ff; color:#1d4ed8; padding:3px 9px; border-radius:8px; font-weight:700;">📧 <span id="dash-user-email"></span> &bull; Verificado ✅</span>
-                    <span id="dash-user-tel-wrap" style="font-size:0.78rem; background:#f0fdf4; color:#15803d; padding:3px 9px; border-radius:8px; font-weight:700;">📱 <span id="dash-user-tel"></span> &bull; WhatsApp Verificado ✅</span>
+                    <span id="dash-user-tel-wrap" style="font-size:0.78rem; background:#f0fdf4; color:#15803d; padding:3px 9px; border-radius:8px; font-weight:700;">📱 <span id="dash-user-tel"></span> &bull; Contacto registrado</span>
                   </div>
                 </div>
               </div>
@@ -405,11 +399,11 @@
                   </div>
                   <div class="dash-mascota-dato">
                     <span class="dash-mascota-dato__lbl">Esquema Vacunal</span>
-                    <span class="dash-mascota-dato__val" style="color:#059669">Al día 💉</span>
+                    <span class="dash-mascota-dato__val" style="color:#047857">Consultar en clínica 💉</span>
                   </div>
                   <div class="dash-mascota-dato">
                     <span class="dash-mascota-dato__lbl">Control Antipulgas</span>
-                    <span class="dash-mascota-dato__val" style="color:#059669">Vigente 🛡️</span>
+                    <span class="dash-mascota-dato__val" style="color:#047857">Consultar en clínica 🛡️</span>
                   </div>
                 </div>
 
@@ -420,7 +414,7 @@
 
               <!-- Cupón de Bienvenida Exclusivo -->
               <div class="dash-beneficio-card">
-                <span class="dash-beneficio-card__icon">🎁</span>
+                <span class="dash-beneficio-card__icon" aria-hidden="true">🎁</span>
                 <div class="dash-beneficio-card__txt">
                   <h4>Cupón VIP: 10% de Descuento Activo</h4>
                   <p>Muestra tu código <strong>PELITOS-VIP</strong> al pagar en recepción en Jr. Leoncio Prado 1336.</p>
@@ -438,19 +432,19 @@
               </div>
 
               <div style="margin-top:10px; text-align:center;">
-                <button type="button" id="btn-cerrar-sesion" class="btn" style="background:#f1f5f9; color:#475569; width:100%; border:1px solid #cbd5e1; justify-content:center;">
+                <button type="button" id="btn-cerrar-sesion" class="btn" style="background:#f1f5f9; color:#334155; width:100%; border:1px solid #cbd5e1; justify-content:center;">
                   Cerrar Sesión
                 </button>
               </div>
             </div>
-
 
             <!-- Modal: Editar Perfil y Datos de Mascota -->
             <div id="modal-editar-perfil" class="modal-editar-perfil" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-edit-titulo">
               <div class="modal-editar-caja">
                 <button type="button" class="modal-editar-cerrar" id="btn-cerrar-modal-edit" aria-label="Cerrar">&times;</button>
                 <h3 id="modal-edit-titulo" style="font-size:1.3rem; margin:0 0 6px; color:#1e112d;">Ficha de Tutor y Mascota</h3>
-                <p style="font-size:0.86rem; color:#64748b; margin:0 0 16px;">Actualiza los datos reales que se guardan en tu cuenta.</p>
+                <p style="font-size:0.86rem; color:#475569; margin:0 0 16px;">Actualiza los datos reales que se guardan en tu cuenta verificada.</p>
+                <div id="modal-edit-error" class="auth-alert auth-alert--error" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
                 <form id="form-editar-perfil" novalidate>
                   <div class="auth-form-group">
                     <label class="auth-label" for="edit-nombre">Nombre del tutor</label>
@@ -462,7 +456,7 @@
                   </div>
                   <div class="auth-form-group">
                     <label class="auth-label" for="edit-mascota">Nombre de la mascota</label>
-                    <input class="auth-input" type="text" id="edit-mascota" required maxlength="60" />
+                    <input class="auth-input" type="text" id="edit-mascota" maxlength="60" />
                   </div>
                   <div class="modal-editar-doble">
                     <div class="auth-form-group">
@@ -474,7 +468,7 @@
                       <input class="auth-input" type="text" id="edit-edad" placeholder="Ej. 2 años" maxlength="30" />
                     </div>
                   </div>
-                  <button type="submit" class="btn-auth-submit" style="margin-top:16px; width:100%;">
+                  <button type="submit" class="btn-auth-submit" id="btn-guardar-perfil" style="margin-top:16px; width:100%;">
                     <span>Guardar Cambios</span>
                   </button>
                 </form>
@@ -483,7 +477,7 @@
 
             <div class="auth-security-notice">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Acceso protegido con cifrado SSL y confidencialidad clínica</span>
+              <span>Acceso protegido con Firebase Authentication y verificación real por correo</span>
             </div>
           </div>
 

@@ -11,11 +11,8 @@
          Cuando alguien pega el enlace de la pagina, se muestra la
          imagen images/logo/compartir.jpg con este titulo y texto.
 
-         IMPORTANTE: cuando ya tenga su dominio propio (por ejemplo
-         ) reemplace el valor de
-         og:image y og:url por la direccion completa, asi:
-         content="images/logo/compartir.jpg"
-         Facebook y WhatsApp necesitan la direccion completa, no la ruta corta.
+         NOTA: al publicar en tu dominio propio, puedes actualizar og:image
+         a la URL absoluta (https://tu-dominio/images/logo/compartir.jpg).
          ============================================================ -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Pelitos Veterinaria" />
@@ -50,6 +47,51 @@
 
   <!-- Marca que el JavaScript esta activo, para que las animaciones no parpadeen. -->
   <script>document.documentElement.classList.add("js-din");</script>
+
+  <!-- Datos estructurados SEO local (solo datos reales de Pelitos Veterinaria) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VeterinaryCare",
+    "name": "Pelitos Veterinaria",
+    "slogan": "Expertos en cuidar a quien más te ama",
+    "telephone": "+51 927 301 122",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jr. Leoncio Prado N.° 1336",
+      "addressLocality": "Huánuco",
+      "addressRegion": "Huánuco",
+      "addressCountry": "PE"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "Huánuco"
+    },
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=Jr.+Leoncio+Prado+1336+Hu%C3%A1nuco",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ],
+        "opens": "08:30",
+        "closes": "20:00"
+      }
+    ],
+    "sameAs": [
+      "https://www.facebook.com/share/1BjPfe6Rkg/",
+      "https://www.instagram.com/pelitosveterinaria",
+      "https://www.tiktok.com/@pelitosveterinaria",
+      "https://youtube.com/@pelitosveterinaria"
+    ],
+    "description": "PetShop y farmacia veterinaria de Pelitos en Huánuco: alimentos balanceados, antiparasitarios, accesorios y suplementos con asesoría directa por WhatsApp."
+  }
+  </script>
 </head>
 <body data-pagina="petshop">
 

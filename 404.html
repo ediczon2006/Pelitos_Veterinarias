@@ -15,13 +15,20 @@
   <link rel="stylesheet" href="css/neofuturismo.css" data-rel-asset />
   <link rel="stylesheet" href="css/correcciones.css" data-rel-asset />
   <script>
-    // Ajusta rutas relativas si el error 404 ocurre dentro de /pages/...
+    // Ajusta rutas relativas para cualquier profundidad dentro de /pages/...
     (function () {
-      if (/\/pages\//i.test(window.location.pathname)) {
+      var path = window.location.pathname || "";
+      var idx = path.toLowerCase().indexOf("/pages/");
+      if (idx !== -1) {
+        var sub = path.slice(idx + 7);
+        var extraLevels = (sub.match(/\//g) || []).length;
+        var prefix = "../".repeat(1 + extraLevels);
         document.querySelectorAll("[data-rel-asset]").forEach(function (el) {
-          var href = el.getAttribute("href");
-          if (href && !href.startsWith("../") && !href.startsWith("http")) {
-            el.setAttribute("href", "../" + href);
+          var attr = el.hasAttribute("href") ? "href" : (el.hasAttribute("src") ? "src" : null);
+          if (!attr) return;
+          var val = el.getAttribute(attr);
+          if (val && !val.startsWith("../") && !val.startsWith("http")) {
+            el.setAttribute(attr, prefix + val);
           }
         });
       }
@@ -35,7 +42,7 @@
       justify-content: center;
       text-align: center;
       padding: 3rem 1.5rem;
-      background: linear-gradient(180deg, #faf7f2 0%, #f4eee2 100%);
+      background: linear-gradient(180deg, rgba(250, 247, 242, 0.42) 0%, rgba(244, 238, 226, 0.48) 100%);
     }
     .error-card {
       max-width: 580px;
@@ -125,10 +132,22 @@
     </div>
   </main>
   <script>
-    if (/\/pages\//i.test(window.location.pathname)) {
-      var inicio = document.getElementById("link-volver-inicio");
-      if (inicio) inicio.setAttribute("href", "../index.html");
-    }
+    (function () {
+      var path = window.location.pathname || "";
+      var idx = path.toLowerCase().indexOf("/pages/");
+      var prefix = "";
+      if (idx !== -1) {
+        var sub = path.slice(idx + 7);
+        var extraLevels = (sub.match(/\//g) || []).length;
+        prefix = "../".repeat(1 + extraLevels);
+        var inicio = document.getElementById("link-volver-inicio");
+        if (inicio) inicio.setAttribute("href", prefix + "index.html");
+      }
+      var s = document.createElement("script");
+      s.src = prefix + "js/main.js";
+      s.defer = true;
+      document.body.appendChild(s);
+    })();
   </script>
 </body>
 </html>

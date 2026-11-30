@@ -133,10 +133,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (evento.key === "Escape") cerrarMenu();
     });
 
-    /* Si la pantalla se agranda (girar el celular), se cierra el menú */
+    /* Si la pantalla se agranda por encima del breakpoint móvil (1150px), se cierra el menú */
     window.addEventListener("resize", () => {
       medirCabecera();
-      if (window.innerWidth > 980) cerrarMenu();
+      if (window.innerWidth > 1150) cerrarMenu();
     });
   }
 
@@ -303,15 +303,17 @@ function esPagina(nombre) {
 
 
 /* ==========================================================================
-   BLOQUE 2 · ACCESO DE CLIENTES Y SEGURIDAD CRIPTOGRÁFICA
-   Portal oficial con verificación OTP, hashing SHA-256 (Web Crypto),
-   protección contra bots (honeypot), rate limiting e integridad de sesión.
+   BLOQUE 2 · AUTENTICACIÓN REAL CON FIREBASE Y VERIFICACIÓN DE CORREO
+   Flujo seguro con Firebase Authentication (`signInWithEmailAndPassword`,
+   `createUserWithEmailAndPassword`, `sendEmailVerification`, `applyActionCode`,
+   `sendPasswordResetEmail`, `signOut` y `onAuthStateChanged`).
+   Bloquea estrictamente el panel privado si `!user || user.isAnonymous || !user.emailVerified`.
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  /* ── Forzar HTTPS en producción (excepto entornos de desarrollo local) ── */
+  /* ── Forzar HTTPS en producción (excepto entornos locales) ── */
   if (
     typeof window !== "undefined" &&
     window.location &&
@@ -323,1024 +325,1097 @@ function esPagina(nombre) {
     window.location.replace(window.location.href.replace("http:", "https:"));
   }
 
-  var CLAVE_STORAGE_SESION     = "pelitos_usuario_sesion";
-  var CLAVE_STORAGE_CUENTAS    = "pelitos_cuentas_registradas";
-  var CLAVE_STORAGE_OTP_PEND   = "pelitos_otp_pendiente";
-  var CLAVE_STORAGE_RATELIMIT  = "pelitos_sec_ratelimit";
-  var PEPPER_INTEGRIDAD        = "pelitos_vET_sEC_2026_#99";
+  /* ── Limpiar cualquier rastro de sesiones simuladas antiguas en navegador ── */
+  (function limpiarClavesLegadas() {
+    var clavesInseguras = [
+      "pelitos_usuario_sesion",
+      "pelitos_cuentas_registradas",
+      "pelitos_otp_pendiente",
+      "pelitos_sec_ratelimit"
+    ];
+    clavesInseguras.forEach(function (k) {
+      try { localStorage.removeItem(k); } catch (_) {}
+      try { sessionStorage.removeItem(k); } catch (_) {}
+    });
+  })();
 
-  /* ── Primitiva Criptográfica SHA-256 y Firma de Integridad ──────────── */
-  function hashFallback(str) {
-    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  /* ── Estado en memoria (nunca confía en localStorage para permisos) ── */
+  var fbUsuarioActual = null;
+  var perfilActual = null;
+  var vistaActual = "acceso";
+  var cooldownTimer = null;
+  var cooldownRestante = 0;
+  var ultimoEnvioPorCorreo = {};
+  var focoPrevioModal = null;
+  var accionEnCurso = false;
+
+  /* ── Helpers de estado de verificación real ── */
+  function esUsuarioReal(u) {
+    return Boolean(u && u.uid && !u.isAnonymous);
   }
 
-  function hashearClave(clave, salt) {
-    var texto = (clave || "") + "::" + (salt || "pelitos_salt_global") + "::" + PEPPER_INTEGRIDAD;
-    if (typeof window !== "undefined" && window.crypto && window.crypto.subtle && window.TextEncoder) {
-      try {
-        var data = new TextEncoder().encode(texto);
-        return window.crypto.subtle.digest("SHA-256", data).then(function (buf) {
-          var bytes = new Uint8Array(buf);
-          var hex = "";
-          for (var i = 0; i < bytes.length; i++) {
-            hex += ("0" + bytes[i].toString(16)).slice(-2);
-          }
-          return hex;
-        }).catch(function () {
-          return hashFallback(texto);
-        });
-      } catch (_) {
-        return Promise.resolve(hashFallback(texto));
+  function esUsuarioVerificado(u) {
+    return Boolean(esUsuarioReal(u) && u.emailVerified === true);
+  }
+
+  function obtenerActionCodeSettings() {
+    try {
+      if (window.location && /^https?:/i.test(window.location.protocol)) {
+        var urlRetorno = window.location.origin + window.location.pathname;
+        return { url: urlRetorno, handleCodeInApp: false };
       }
-    }
-    return Promise.resolve(hashFallback(texto));
-  }
-
-  function generarFirmaSesion(u) {
-    if (!u) return "";
-    var raw = [u.email || "", u.chartId || "", u.verificado ? "1" : "0", PEPPER_INTEGRIDAD].join("|");
-    return hashFallback(raw);
-  }
-
-  function validarFirmaSesion(u) {
-    if (!u || !u.email) return false;
-    var esperado = generarFirmaSesion(u);
-    return u._sig === esperado;
-  }
-
-  /* ── Motor de Rate Limiting y Protección contra Fuerza Bruta ────────── */
-  var LIMITES = {
-    login: { max: 5, bloqueoMs: 60000 },
-    otp:   { max: 5, bloqueoMs: 60000 }
-  };
-
-  function obtenerRateLimits() {
-    try {
-      var r = localStorage.getItem(CLAVE_STORAGE_RATELIMIT) || sessionStorage.getItem(CLAVE_STORAGE_RATELIMIT);
-      return r ? JSON.parse(r) : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function guardarRateLimits(datos) {
-    try {
-      localStorage.setItem(CLAVE_STORAGE_RATELIMIT, JSON.stringify(datos));
-      sessionStorage.setItem(CLAVE_STORAGE_RATELIMIT, JSON.stringify(datos));
     } catch (_) {}
+    return undefined;
   }
 
-  function comprobarRateLimit(accion) {
-    var reg = obtenerRateLimits();
-    var item = reg[accion];
-    var config = LIMITES[accion] || { max: 5, bloqueoMs: 60000 };
-    if (!item) return { permitido: true, segundosRestantes: 0 };
+  function sanitizarEntrada(str, max) {
+    return String(str || "")
+      .replace(/[<>]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, max || 120);
+  }
 
-    var ahora = Date.now();
-    if (item.bloqueadoHasta && ahora < item.bloqueadoHasta) {
-      var segs = Math.ceil((item.bloqueadoHasta - ahora) / 1000);
-      return { permitido: false, segundosRestantes: segs };
+  /* ── Traductor completo de errores de Firebase Auth al español ── */
+  function traducirErrorFirebase(err) {
+    var code = (err && err.code) || "";
+    var msg = (err && err.message) || "";
+
+    if (code === "FIREBASE_NOT_CONFIGURED" || msg === "FIREBASE_NOT_CONFIGURED") {
+      return "Firebase Authentication no está configurado todavía en js/firebase-config.js. Agrega las credenciales reales de tu proyecto en Firebase Console para habilitar el acceso seguro.";
     }
-    return { permitido: true, segundosRestantes: 0 };
-  }
-
-  function registrarIntentoFallido(accion) {
-    var reg = obtenerRateLimits();
-    var config = LIMITES[accion] || { max: 5, bloqueoMs: 60000 };
-    var item = reg[accion] || { fallos: 0, bloqueadoHasta: 0 };
-    var ahora = Date.now();
-
-    if (item.bloqueadoHasta && ahora > item.bloqueadoHasta) {
-      item.fallos = 0;
-      item.bloqueadoHasta = 0;
-    }
-
-    item.fallos++;
-    if (item.fallos >= config.max) {
-      item.bloqueadoHasta = ahora + config.bloqueoMs;
-    }
-    reg[accion] = item;
-    guardarRateLimits(reg);
-    return item;
-  }
-
-  function limpiarRateLimit(accion) {
-    var reg = obtenerRateLimits();
-    delete reg[accion];
-    guardarRateLimits(reg);
-  }
-
-  /* ── Recuperar y Guardar Sesión con Firma de Integridad ─────────────── */
-  function obtenerSesionStorage() {
-    try {
-      var guardado = localStorage.getItem(CLAVE_STORAGE_SESION);
-      if (!guardado) return null;
-      var u = JSON.parse(guardado);
-      var n = (u && u.nombre  || "").toLowerCase();
-      var e = (u && u.email   || "").toLowerCase();
-      var m = (u && u.mascota || "").toLowerCase();
-
-      // Rechazar cualquier sesión demo, sin verificación real o con firma alterada
-      if (
-        !u || !u.verificado || !validarFirmaSesion(u) ||
-        n.indexOf("google") !== -1 || n.indexOf("demo") !== -1 || n.indexOf("cliente pelitos") !== -1 ||
-        e.indexOf("google@gmail.com") !== -1 || e.indexOf("ejemplo.com") !== -1 ||
-        m.indexOf("consentido") !== -1 || m.indexOf("mascota pelitos") !== -1
-      ) {
-        localStorage.removeItem(CLAVE_STORAGE_SESION);
-        return null;
-      }
-      return u;
-    } catch (err) {
-      return null;
+    switch (code) {
+      case "auth/invalid-credential":
+      case "auth/wrong-password":
+      case "auth/user-not-found":
+      case "auth/invalid-login-credentials":
+        return "Correo electrónico o contraseña incorrectos. Verifica tus datos e inténtalo nuevamente.";
+      case "auth/invalid-email":
+        return "El formato del correo electrónico no es válido.";
+      case "auth/email-already-in-use":
+        return "Este correo ya tiene una cuenta registrada. Inicia sesión o usa '¿Olvidaste tu contraseña?'.";
+      case "auth/weak-password":
+        return "La contraseña es demasiado débil. Usa al menos 6 caracteres combinando letras y números.";
+      case "auth/too-many-requests":
+        return "Demasiados intentos en poco tiempo. Por seguridad, espera unos minutos antes de volver a intentarlo.";
+      case "auth/invalid-action-code":
+      case "auth/expired-action-code":
+        return "El enlace o código de verificación es inválido o ha expirado. Inicia sesión y solicita un nuevo correo de verificación.";
+      case "auth/network-request-failed":
+        return "Error de conexión de red. Verifica tu acceso a internet e inténtalo nuevamente.";
+      case "auth/operation-not-allowed":
+        return "El método Correo electrónico / Contraseña no está habilitado en Firebase Authentication. Actívalo en Firebase Console.";
+      case "auth/unauthorized-domain":
+        return "Este dominio no está autorizado en Firebase Authentication. Agrégalo en Firebase Console > Authentication > Settings > Authorized domains.";
+      case "auth/invalid-api-key":
+      case "auth/app-not-authorized":
+      case "auth/configuration-not-found":
+        return "Error de configuración de Firebase. Revisa apiKey, authDomain y projectId en js/firebase-config.js.";
+      case "auth/user-disabled":
+        return "Esta cuenta fue deshabilitada. Escríbenos por WhatsApp para recibir soporte.";
+      case "auth/requires-recent-login":
+        return "Por seguridad, cierra sesión e inicia sesión nuevamente para completar esta acción.";
+      default:
+        return "No se pudo completar la operación (" + (code || "error de autenticación") + "). Inténtalo nuevamente.";
     }
   }
 
-  function obtenerCuentasStorage() {
-    try {
-      var cuentas = localStorage.getItem(CLAVE_STORAGE_CUENTAS);
-      return cuentas ? JSON.parse(cuentas) : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function guardarCuentasStorage(cuentas) {
-    try {
-      localStorage.setItem(CLAVE_STORAGE_CUENTAS, JSON.stringify(cuentas));
-    } catch (_) {}
-  }
-
-  var sesion = obtenerSesionStorage();
-
+  /* ── Toast accesible (usado también por PetShop) ── */
+  var toastTimer = null;
   function mostrarToast(mensaje, icono) {
-    var t = document.createElement("div");
-    t.className = "toast-notif";
-    t.textContent = (icono ? icono + " " : "") + mensaje;
-    document.body.appendChild(t);
-    window.requestAnimationFrame(function () {
-      t.classList.add("visible");
-    });
-    window.setTimeout(function () {
-      t.classList.remove("visible");
-      window.setTimeout(function () {
-        if (t.parentNode) t.parentNode.removeChild(t);
-      }, 400);
-    }, 2800);
-  }
-
-  function guardarUsuario(datos, persistir) {
-    if (datos) {
-      datos._sig = generarFirmaSesion(datos);
+    var el = document.getElementById("pelitos-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "pelitos-toast";
+      el.className = "pelitos-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
     }
-    sesion = datos || null;
-    try {
-      if (sesion && persistir !== false) {
-        localStorage.setItem(CLAVE_STORAGE_SESION, JSON.stringify(sesion));
-      } else if (!sesion) {
-        localStorage.removeItem(CLAVE_STORAGE_SESION);
-      }
-    } catch (_) {}
-    actualizarVistaDashboard();
-    return sesion;
+    el.textContent = (icono ? icono + " " : "") + mensaje;
+    el.classList.add("visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      el.classList.remove("visible");
+    }, 3600);
   }
 
-  function usuarioActual() {
-    return sesion || obtenerSesionStorage();
+  /* ── Alerta global accesible en login.html (icono + borde + texto + foco) ── */
+  function mostrarAlerta(mensaje, tipo, enfocar) {
+    var caja = document.getElementById("auth-global-alert");
+    if (!caja) return;
+    var clases = {
+      error: "auth-alert auth-alert--error",
+      warning: "auth-alert auth-alert--warning",
+      success: "auth-alert auth-alert--success",
+      info: "auth-alert auth-alert--info"
+    };
+    var iconos = {
+      error: "⚠️",
+      warning: "🔒",
+      success: "✅",
+      info: "✉️"
+    };
+    var t = clases[tipo] ? tipo : "info";
+    caja.className = clases[t];
+    caja.setAttribute("role", t === "error" || t === "warning" ? "alert" : "status");
+    caja.setAttribute("aria-live", t === "error" || t === "warning" ? "assertive" : "polite");
+    caja.textContent = iconos[t] + " " + mensaje;
+    caja.hidden = false;
+    if (enfocar !== false) {
+      try { caja.focus({ preventScroll: false }); } catch (_) {}
+    }
   }
 
-  function cerrarSesion() {
-    guardarUsuario(null);
-    try {
-      sessionStorage.removeItem(CLAVE_STORAGE_OTP_PEND);
-    } catch (_) {}
-    mostrarToast("Sesión cerrada correctamente", "👋");
-    mostrarVista("acceso");
+  function limpiarAlerta() {
+    var caja = document.getElementById("auth-global-alert");
+    if (caja) {
+      caja.textContent = "";
+      caja.hidden = true;
+    }
   }
 
-  /* Sincroniza la cabecera en todas las páginas con la sesión activa (DOM Safe / Anti-XSS) */
-  function actualizarCabeceraSesion() {
-    var user = usuarioActual();
-    var btnHeader = document.getElementById("header-btn-auth");
-    var btnMovil = document.getElementById("nav-movil-auth");
-    var navCuenta = document.querySelectorAll("[data-nav-cuenta]");
+  function mostrarErrorModalEdit(mensaje) {
+    var caja = document.getElementById("modal-edit-error");
+    if (!caja) return;
+    if (!mensaje) {
+      caja.textContent = "";
+      caja.hidden = true;
+      return;
+    }
+    caja.textContent = "⚠️ " + mensaje;
+    caja.hidden = false;
+    try { caja.focus(); } catch (_) {}
+  }
 
-    if (user && user.nombre) {
-      var primerNombre = sanitizarTexto(user.nombre.split(" ")[0] || "Cliente", 20);
-      var inicial = primerNombre.charAt(0).toUpperCase();
-
-      if (btnHeader) {
-        btnHeader.className = "header__btn-auth conectado";
-        btnHeader.textContent = "";
-        var elAv = document.createElement("span");
-        elAv.className = "avatar-mini";
-        elAv.textContent = inicial;
-        var elTxt = document.createElement("span");
-        elTxt.className = "auth-label-text";
-        elTxt.textContent = "Hola, " + primerNombre;
-        btnHeader.appendChild(elAv);
-        btnHeader.appendChild(document.createTextNode(" "));
-        btnHeader.appendChild(elTxt);
-        btnHeader.title = "Sesión activa: " + primerNombre + " — Ir a Mi Cuenta";
-      }
-      if (btnMovil) {
-        btnMovil.textContent = "👤 Mi Cuenta (Hola, " + primerNombre + ")";
-        btnMovil.classList.add("conectado");
-      }
-      navCuenta.forEach(function (el) {
-        el.textContent = "Mi Cuenta (" + primerNombre + ")";
-      });
+  function toggleBotonCargando(btn, cargando, textoCargando) {
+    if (!btn) return;
+    var span = btn.querySelector("span") || btn;
+    if (cargando) {
+      if (!btn.dataset.textoOriginal) btn.dataset.textoOriginal = span.textContent;
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      span.textContent = textoCargando || "Procesando...";
     } else {
-      if (btnHeader) {
-        btnHeader.className = "header__btn-auth";
-        btnHeader.innerHTML = '<span class="auth-icon-badge">👤</span> <span class="auth-label-text">Iniciar sesión</span>';
-        btnHeader.title = "Iniciar sesión o registrarte";
-      }
-      if (btnMovil) {
-        btnMovil.textContent = "👤 Iniciar Sesión / Mi Cuenta";
-        btnMovil.classList.remove("conectado");
-      }
-      navCuenta.forEach(function (el) {
-        el.textContent = "Mi Cuenta";
-      });
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+      if (btn.dataset.textoOriginal) span.textContent = btn.dataset.textoOriginal;
     }
   }
 
-  /* Genera un ID de historia clínica único y determinista a partir del email (algoritmo djb2) */
-  function generarChartId(email) {
-    if (!email) return "#PEL-000101";
-    var hash = 5381;
-    var str = String(email).toLowerCase().trim();
-    for (var i = 0; i < str.length; i++) {
-      hash = ((hash << 5) + hash) + str.charCodeAt(i);
-      hash = hash & hash;
-    }
-    var num = 100000 + (Math.abs(hash) % 900000);
-    return "#PEL-" + num;
+  /* ── Validación de campos accesibles ── */
+  function fuerzaClave(clave) {
+    var p = 0;
+    if (clave.length >= 6) p++;
+    if (clave.length >= 10) p++;
+    if (/[A-Z]/.test(clave) && /[a-z]/.test(clave)) p++;
+    if (/[0-9]/.test(clave) || /[^A-Za-z0-9]/.test(clave)) p++;
+    return p;
   }
 
-  /* Actualiza la interfaz del portal de clientes según el estado de la sesión */
-  function actualizarVistaDashboard() {
-    actualizarCabeceraSesion();
-    var user = usuarioActual();
-    var panelConectado = document.getElementById("auth-panel-conectado");
-    var vistaAcceso = document.querySelector('[data-auth-vista="acceso"]');
-    var vistaRegistro = document.querySelector('[data-auth-vista="registro"]');
-    var vistaOTP = document.querySelector('[data-auth-vista="verificacion"]');
-    var tabsWrap = document.querySelector(".auth-tabs");
-    var elBoxTitle    = document.getElementById("auth-box-title");
-    var elBoxSubtitle = document.getElementById("auth-box-subtitle");
-
-    if (user && panelConectado) {
-      panelConectado.hidden = false;
-      if (vistaAcceso)   vistaAcceso.hidden   = true;
-      if (vistaRegistro) vistaRegistro.hidden = true;
-      if (vistaOTP)      vistaOTP.hidden      = true;
-      if (tabsWrap) tabsWrap.style.display = "none";
-
-      if (elBoxTitle)    elBoxTitle.textContent    = "Mi Portal Pelitos";
-      if (elBoxSubtitle) elBoxSubtitle.textContent = "Ficha de atención veterinaria y seguimiento clínico";
-
-      // ── Perfil del tutor ──────────────────────────────────────────────────
-      var nombreLimpio = sanitizarTexto(user.nombre || "Cliente Pelitos", 60);
-      var elNombre  = document.getElementById("dash-user-name");
-      var elEmail   = document.getElementById("dash-user-email");
-      var elTel     = document.getElementById("dash-user-tel");
-      var elAvatar  = document.getElementById("dash-user-avatar");
-
-      if (elNombre) elNombre.textContent = nombreLimpio;
-      if (elEmail)  elEmail.textContent  = sanitizarTexto(user.email || "", 80);
-      if (elTel)    elTel.textContent    = user.telefono ? sanitizarTexto(user.telefono, 20) : "Sin teléfono";
-      if (elAvatar) {
-        elAvatar.textContent = "";
-        if (user.foto && /^https?:\/\//i.test(user.foto)) {
-          var img = document.createElement("img");
-          img.src = user.foto;
-          img.alt = "Avatar de " + nombreLimpio;
-          img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;";
-          elAvatar.appendChild(img);
-        } else {
-          elAvatar.textContent = nombreLimpio.charAt(0).toUpperCase();
-        }
-      }
-
-      // ── Ficha de mascota ──────────────────────────────────────────────────
-      var elMascota = document.getElementById("dash-mascota-nombre");
-      var elRaza    = document.getElementById("dash-mascota-raza");
-      var elEdad    = document.getElementById("dash-mascota-edad");
-      var elChart   = document.getElementById("dash-mascota-chart-id");
-
-      if (elMascota) elMascota.textContent = sanitizarTexto(user.mascota || "Ingresa el nombre de tu mascota", 60);
-      if (elRaza)    elRaza.textContent    = sanitizarTexto(user.raza    || "Por completar ✏️", 60);
-      if (elEdad)    elEdad.textContent    = sanitizarTexto(user.edad    || "Por completar ✏️", 30);
-      if (elChart)   elChart.textContent   = generarChartId(user.email);
-
-    } else if (panelConectado) {
-      panelConectado.hidden = true;
-      if (tabsWrap) tabsWrap.style.display = "";
-      if (elBoxTitle)    elBoxTitle.textContent    = "Portal de clientes";
-      if (elBoxSubtitle) elBoxSubtitle.textContent = "Accede con tu correo real o crea tu cuenta verificada";
-      mostrarVista("acceso");
-    }
-  }
-
-  function abrirModal(vista) {
-    mostrarVista(vista === "registro" ? "registro" : "acceso");
-    var caja = document.querySelector(".login-split-form-wrap");
-    if (caja) caja.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function mostrarVista(vista) {
-    document.querySelectorAll("[data-auth-tab]").forEach(function (b) {
-      var activo = b.dataset.authTab === vista;
-      b.classList.toggle("activo", activo);
-      b.setAttribute("aria-selected", activo ? "true" : "false");
-    });
-    document.querySelectorAll("[data-auth-vista]").forEach(function (p) {
-      p.hidden = p.dataset.authVista !== vista;
-    });
-
-    var elBoxTitle    = document.getElementById("auth-box-title");
-    var elBoxSubtitle = document.getElementById("auth-box-subtitle");
-    var tabsWrap      = document.querySelector(".auth-tabs");
-
-    if (vista === "verificacion") {
-      if (tabsWrap) tabsWrap.style.display = "none";
-      if (elBoxTitle)    elBoxTitle.textContent    = "Verificación de Seguridad";
-      if (elBoxSubtitle) elBoxSubtitle.textContent = "Ingresa el código oficial de 6 dígitos enviado";
-    } else if (vista === "acceso" || vista === "registro") {
-      if (tabsWrap) tabsWrap.style.display = "";
-      if (elBoxTitle)    elBoxTitle.textContent    = "Portal de clientes";
-      if (elBoxSubtitle) elBoxSubtitle.textContent = "Accede con tu correo real o crea tu cuenta verificada";
-    }
-  }
-
-  /* ---------------- Validación en vivo ---------------- */
-  function fuerza(clave) {
-    var puntos = 0;
-    if (clave.length >= 6) puntos++;
-    if (clave.length >= 10) puntos++;
-    if (/[A-Z]/.test(clave) && /[a-z]/.test(clave)) puntos++;
-    if (/\d/.test(clave)) puntos++;
-    if (/[^A-Za-z0-9]/.test(clave)) puntos++;
-    return Math.min(puntos, 4);
-  }
-
-  var ETIQUETAS = ["Muy débil", "Débil", "Aceptable", "Buena", "Excelente"];
-
-  function validar(input) {
+  function validarCampo(input) {
+    if (!input) return true;
     var tipo = input.dataset.authValidar;
-    var valor = input.value.trim();
-    var grupo = input.closest(".auth-form-group");
+    if (!tipo) return true;
+    var valor = (input.value || "").trim();
+    var grupo = input.closest(".auth-form-group") || input.parentElement;
     var pista = grupo ? grupo.querySelector("[data-auth-pista]") : null;
     var ok = true;
     var msg = "";
 
     if (tipo === "email") {
       ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor);
-      msg = valor ? (ok ? "Correo válido." : "Revisa el formato del correo.") : "";
+      msg = ok ? "Correo electrónico válido." : "Ingresa un correo electrónico válido (ej. nombre@correo.com).";
     } else if (tipo === "clave") {
       ok = valor.length >= 6;
-      msg = valor ? (ok ? "Contraseña lista." : "Mínimo 6 caracteres.") : "";
+      msg = ok ? "" : "La contraseña debe tener al menos 6 caracteres.";
     } else if (tipo === "clave-nueva") {
-      var f = fuerza(valor);
+      var f = fuerzaClave(valor);
       ok = valor.length >= 6;
-      msg = valor ? "Seguridad: " + ETIQUETAS[f] : "";
-      var barra = grupo ? grupo.querySelector("[data-fuerza]") : null;
-      if (barra) {
-        barra.style.setProperty("--nivel", String(valor ? f + 1 : 0));
-        barra.dataset.nivel = String(valor ? f : -1);
-      }
+      var barras = grupo ? grupo.querySelector("[data-fuerza]") : null;
+      if (barras) barras.dataset.nivel = String(valor ? f : 0);
+      if (!valor) msg = "Mínimo 6 caracteres (recomendado 8+ con letras y números).";
+      else if (valor.length < 6) msg = "Te faltan " + (6 - valor.length) + " caracteres.";
+      else if (f <= 2) msg = "Contraseña aceptable. Agrega mayúsculas o números para mayor seguridad.";
+      else msg = "Contraseña segura.";
     } else if (tipo === "nombre") {
-      ok = valor.length >= 3;
-      msg = valor ? (ok ? "Gracias." : "Ingresa al menos 3 caracteres.") : "";
+      ok = valor.length >= 3 && /^[A-Za-zÀ-ÿñÑ\s'.-]{3,80}$/.test(valor);
+      msg = ok ? "Nombre válido." : "Ingresa tu nombre y apellido real (mínimo 3 letras).";
     } else if (tipo === "telefono") {
-      var nums = valor.replace(/\D/g, "");
-      ok = nums.length >= 9;
-      msg = valor ? (ok ? "Número válido (+51)." : "Necesitamos 9 dígitos de celular.") : "";
+      var digitos = valor.replace(/\D/g, "");
+      ok = digitos.length >= 9 && digitos.length <= 15;
+      msg = ok ? "Teléfono válido." : "Ingresa un número de celular válido de al menos 9 dígitos.";
     }
 
     if (grupo) {
-      grupo.classList.toggle("auth-ok", ok && valor.length > 0);
-      grupo.classList.toggle("auth-mal", !ok && valor.length > 0);
+      grupo.classList.toggle("campo--ok", ok && valor.length > 0);
+      grupo.classList.toggle("campo--mal", !ok);
+    }
+    if (!ok) {
+      input.setAttribute("aria-invalid", "true");
+    } else {
+      input.removeAttribute("aria-invalid");
     }
     if (pista) pista.textContent = msg;
-    return ok || (!input.required && !valor);
+    return ok;
   }
 
-  function iniciar() {
-    /* Mostrar u ocultar contraseña */
-    document.addEventListener("click", function (e) {
-      var btn = e.target.closest(".auth-toggle-pass");
-      if (!btn) return;
-      var campo = document.getElementById(btn.dataset.toggleFor);
-      if (!campo) return;
-      var visible = campo.type === "text";
-      campo.type = visible ? "password" : "text";
-      btn.classList.toggle("activo", !visible);
-      btn.setAttribute("aria-label", visible ? "Mostrar contraseña" : "Ocultar contraseña");
+  /* ── Vistas del portal en pages/login.html ── */
+  function mostrarVista(nombre) {
+    vistaActual = nombre;
+    var tabsWrap = document.querySelector(".auth-tabs");
+    var panelConectado = document.getElementById("auth-panel-conectado");
+    var titleEl = document.getElementById("auth-box-title");
+    var subtitleEl = document.getElementById("auth-box-subtitle");
+
+    document.querySelectorAll("[data-auth-vista]").forEach(function (v) {
+      v.hidden = v.dataset.authVista !== nombre;
     });
 
-    /* Pestañas acceso / registro */
+    if (panelConectado) {
+      panelConectado.hidden = nombre !== "conectado" || !esUsuarioVerificado(fbUsuarioActual);
+    }
+
+    var mostrarTabs = nombre === "acceso" || nombre === "registro";
+    if (tabsWrap) tabsWrap.hidden = !mostrarTabs;
+
     document.querySelectorAll("[data-auth-tab]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        mostrarVista(b.dataset.authTab);
-      });
-    });
-
-    /* Validación en vivo */
-    document.querySelectorAll("[data-auth-validar]").forEach(function (input) {
-      input.addEventListener("input", function () {
-        validar(input);
-      });
-      input.addEventListener("blur", function () {
-        validar(input);
-      });
-    });
-
-    /* ── Estado y controlador de Verificación OTP ─────────────────────── */
-    var datosPendientesOTP = null;
-    var timerReenviar = null;
-
-    function generarCodigoOTP() {
-      if (window.crypto && window.crypto.getRandomValues) {
-        var arr = new Uint32Array(1);
-        window.crypto.getRandomValues(arr);
-        return (100000 + (arr[0] % 900000)).toString();
+      if (b.getAttribute("role") === "tab") {
+        var activo = b.dataset.authTab === nombre;
+        b.classList.toggle("activo", activo);
+        b.setAttribute("aria-selected", activo ? "true" : "false");
       }
-      return Math.floor(100000 + Math.random() * 900000).toString();
+    });
+
+    if (titleEl && subtitleEl) {
+      if (nombre === "acceso") {
+        titleEl.textContent = "Portal de clientes";
+        subtitleEl.textContent = "Accede con tu correo verificado o crea tu cuenta";
+      } else if (nombre === "registro") {
+        titleEl.textContent = "Crea tu cuenta";
+        subtitleEl.textContent = "Te enviaremos un correo real de verificación";
+      } else if (nombre === "recuperar") {
+        titleEl.textContent = "Recuperar acceso";
+        subtitleEl.textContent = "Restablece tu contraseña mediante correo oficial";
+      } else if (nombre === "verificacion") {
+        titleEl.textContent = "Verificación pendiente";
+        subtitleEl.textContent = "Confirma tu correo electrónico para desbloquear tu panel";
+      } else if (nombre === "conectado") {
+        titleEl.textContent = "Mi Cuenta Pelitos";
+        subtitleEl.textContent = "Sesión activa con correo electrónico verificado";
+      }
+    }
+  }
+
+  /* ── Cooldown visual para reenvío de correo de verificación ── */
+  function iniciarCooldownReenvio(segundos) {
+    var btn = document.getElementById("btn-reenviar-verificacion");
+    cooldownRestante = segundos || 60;
+    window.clearInterval(cooldownTimer);
+    if (!btn) return;
+
+    function pintar() {
+      if (cooldownRestante <= 0) {
+        window.clearInterval(cooldownTimer);
+        btn.disabled = false;
+        btn.textContent = "🔄 Reenviar correo de verificación";
+      } else {
+        btn.disabled = true;
+        btn.textContent = "⏳ Podrás reenviar en " + cooldownRestante + "s";
+      }
+    }
+    pintar();
+    cooldownTimer = window.setInterval(function () {
+      cooldownRestante--;
+      pintar();
+    }, 1000);
+  }
+
+  /* ── Envío real de sendEmailVerification con control anti-spam ── */
+  async function enviarCorreoVerificacionReal(user, forzar) {
+    var dbApi = window.PelitosDB;
+    if (!dbApi || !dbApi.authModule || !user) {
+      throw { code: "FIREBASE_NOT_CONFIGURED" };
+    }
+    var emailKey = (user.email || user.uid || "").toLowerCase();
+    var ahora = Date.now();
+    var ultimo = ultimoEnvioPorCorreo[emailKey] || 0;
+    if (!forzar && ahora - ultimo < 55000) {
+      return { enviado: false, enEspera: true };
     }
 
-    function iniciarCooldownReenviar(segundos) {
-      var btn = document.getElementById("btn-reenviar-otp");
-      if (!btn) return;
-      clearInterval(timerReenviar);
-      var restantes = segundos || 60;
-      btn.disabled = true;
-      btn.style.opacity = "0.6";
-      btn.style.cursor = "not-allowed";
-      btn.textContent = "⏳ Reenviar en " + restantes + "s";
+    var settings = obtenerActionCodeSettings();
+    if (settings) {
+      await dbApi.authModule.sendEmailVerification(user, settings);
+    } else {
+      await dbApi.authModule.sendEmailVerification(user);
+    }
+    ultimoEnvioPorCorreo[emailKey] = Date.now();
+    iniciarCooldownReenvio(60);
+    return { enviado: true, enEspera: false };
+  }
 
-      timerReenviar = setInterval(function () {
-        restantes--;
-        if (restantes <= 0) {
-          clearInterval(timerReenviar);
-          btn.disabled = false;
-          btn.style.opacity = "1";
-          btn.style.cursor = "pointer";
-          btn.textContent = "🔄 Reenviar nuevo código";
-        } else {
-          btn.textContent = "⏳ Reenviar en " + restantes + "s";
+  /* ── Actualización de cabecera en TODAS las páginas según estado real ── */
+  function actualizarCabeceraSesion() {
+    var btnHeader = document.getElementById("header-btn-auth");
+    var btnMovil = document.getElementById("nav-movil-auth");
+    var verificado = esUsuarioVerificado(fbUsuarioActual);
+    var pendiente = esUsuarioReal(fbUsuarioActual) && !verificado;
+
+    var nombreMostrar = "";
+    if (verificado) {
+      var nombreCompleto = (perfilActual && perfilActual.nombre) || (fbUsuarioActual && fbUsuarioActual.displayName) || (fbUsuarioActual && fbUsuarioActual.email) || "Mi Cuenta";
+      nombreMostrar = String(nombreCompleto).trim().split(/\s+/)[0].slice(0, 18);
+    }
+
+    if (btnHeader) {
+      var label = btnHeader.querySelector(".auth-label-text");
+      var badge = btnHeader.querySelector(".auth-icon-badge");
+      if (verificado) {
+        btnHeader.classList.add("conectado");
+        btnHeader.setAttribute("title", "Ver mi panel verificado (" + (fbUsuarioActual.email || "") + ")");
+        if (label) label.textContent = nombreMostrar;
+        if (badge) badge.textContent = "✅";
+      } else if (pendiente) {
+        btnHeader.classList.remove("conectado");
+        btnHeader.setAttribute("title", "Verifica tu correo electrónico para acceder");
+        if (label) label.textContent = "Verificar correo";
+        if (badge) badge.textContent = "✉️";
+      } else {
+        btnHeader.classList.remove("conectado");
+        btnHeader.setAttribute("title", "Iniciar sesión o ver mi cuenta");
+        if (label) label.textContent = "Iniciar sesión";
+        if (badge) badge.textContent = "👤";
+      }
+    }
+
+    if (btnMovil) {
+      if (verificado) {
+        btnMovil.textContent = "✅ Mi Cuenta (" + nombreMostrar + ")";
+      } else if (pendiente) {
+        btnMovil.textContent = "✉️ Verificar mi correo";
+      } else {
+        btnMovil.textContent = "👤 Mi Cuenta (Iniciar Sesión)";
+      }
+    }
+  }
+
+  /* ── Renderizado seguro del dashboard (SOLO con emailVerified === true) ── */
+  function renderizarDashboardVerificado() {
+    if (!esUsuarioVerificado(fbUsuarioActual)) {
+      var panel = document.getElementById("auth-panel-conectado");
+      if (panel) panel.hidden = true;
+      return;
+    }
+
+    var nombre = (perfilActual && perfilActual.nombre) || fbUsuarioActual.displayName || (fbUsuarioActual.email || "Tutor").split("@")[0];
+    var email = fbUsuarioActual.email || "";
+    var telefono = (perfilActual && perfilActual.telefono) || "";
+    var mascota = (perfilActual && perfilActual.mascota) || "";
+    var raza = (perfilActual && perfilActual.raza) || "";
+    var edad = (perfilActual && perfilActual.edad) || "";
+
+    var avatarEl = document.getElementById("dash-user-avatar");
+    var nameEl = document.getElementById("dash-user-name");
+    var emailEl = document.getElementById("dash-user-email");
+    var telEl = document.getElementById("dash-user-tel");
+    var telWrap = document.getElementById("dash-user-tel-wrap");
+    var chartEl = document.getElementById("dash-mascota-chart-id");
+    var mascEl = document.getElementById("dash-mascota-nombre");
+    var razaEl = document.getElementById("dash-mascota-raza");
+    var edadEl = document.getElementById("dash-mascota-edad");
+
+    if (avatarEl) avatarEl.textContent = nombre.trim().charAt(0).toUpperCase() || "P";
+    if (nameEl) nameEl.textContent = nombre;
+    if (emailEl) emailEl.textContent = email;
+    if (telEl) telEl.textContent = telefono || "Sin registrar";
+    if (telWrap) telWrap.hidden = !telefono;
+    if (chartEl) chartEl.textContent = "ID #" + fbUsuarioActual.uid.slice(0, 6).toUpperCase();
+    if (mascEl) mascEl.textContent = mascota || "Mascota por registrar";
+    if (razaEl) razaEl.textContent = raza || "Por completar";
+    if (edadEl) edadEl.textContent = edad || "Por completar";
+
+    mostrarVista("conectado");
+  }
+
+  function renderizarVistaVerificacion(user) {
+    cerrarModalEditar();
+    var panel = document.getElementById("auth-panel-conectado");
+    if (panel) panel.hidden = true;
+
+    var destEmail = document.getElementById("verify-dest-email");
+    var badge = document.getElementById("verify-status-badge");
+    if (destEmail) destEmail.textContent = (user && user.email) || "";
+    if (badge) {
+      badge.textContent = "No verificado (panel bloqueado)";
+      badge.style.color = "#b45309";
+    }
+    mostrarVista("verificacion");
+  }
+
+  /* ── Manejo centralizado de cambios de estado de Firebase Auth ── */
+  async function sincronizarEstadoAuth(user) {
+    fbUsuarioActual = esUsuarioReal(user) ? user : null;
+
+    if (!fbUsuarioActual) {
+      perfilActual = null;
+      actualizarCabeceraSesion();
+      if (esPagina("acceso")) {
+        cerrarModalEditar();
+        var hash = (window.location.hash || "").toLowerCase();
+        if (hash === "#panel" || hash === "#perfil" || hash === "#dashboard") {
+          mostrarVista("acceso");
+          mostrarAlerta("Acceso restringido: debes iniciar sesión con tu correo verificado para ver tu panel privado.", "warning", true);
+        } else if (vistaActual === "conectado" || vistaActual === "verificacion") {
+          mostrarVista("acceso");
         }
-      }, 1000);
+      }
+      return;
     }
 
-    function renderizarVistaOTP(datos) {
-      var elDestEmail = document.getElementById("otp-dest-email");
-      var elDestTel = document.getElementById("otp-dest-tel");
-      var elBannerCode = document.getElementById("otp-banner-code");
-      var elWaLink = document.getElementById("btn-wa-otp");
-      var elStatusMsg = document.getElementById("otp-status-msg");
-
-      if (elDestEmail) elDestEmail.textContent = datos.email || "";
-      if (elDestTel) elDestTel.textContent = datos.telefono ? "+51 " + datos.telefono : "No registrado";
-      if (elBannerCode) {
-        elBannerCode.textContent = "••••••";
+    // Bloqueo estricto: usuario autenticado pero con correo NO verificado
+    if (!fbUsuarioActual.emailVerified) {
+      perfilActual = null;
+      actualizarCabeceraSesion();
+      if (esPagina("acceso")) {
+        renderizarVistaVerificacion(fbUsuarioActual);
+        var cajaAlerta = document.getElementById("auth-global-alert");
+        if (cajaAlerta && cajaAlerta.hidden) {
+          mostrarAlerta(
+            "Tu correo electrónico (" + fbUsuarioActual.email + ") aún no está verificado. Confirma el enlace que te enviamos antes de acceder a tu panel.",
+            "warning",
+            false
+          );
+        }
       }
-      var btnRevelar = document.getElementById("btn-revelar-otp");
-      if (btnRevelar) {
-        btnRevelar.textContent = "¿No te llegó? Ver código de verificación";
-        btnRevelar.onclick = function () {
-          if (elBannerCode) {
-            elBannerCode.textContent = datos.codigoOtp;
-          }
-          btnRevelar.textContent = "Código activo: " + datos.codigoOtp;
-        };
-      }
-      if (elStatusMsg) elStatusMsg.textContent = "";
-
-      if (elWaLink) {
-        var telLimpio = (datos.telefono || "939356376").replace(/\D/g, "");
-        var msgWa = encodeURIComponent(
-          "Hola Pelitos Veterinaria, soy " + datos.nombre + " y confirmo mi código de verificación: " + datos.codigoOtp + " para mi mascota " + (datos.mascota || "mi consentido") + "."
-        );
-        elWaLink.href = "https://api.whatsapp.com/send?phone=51939356376&text=" + msgWa;
-      }
-
-      var inputs = document.querySelectorAll(".auth-otp-digit");
-      inputs.forEach(function (inp) {
-        inp.value = "";
-        inp.classList.remove("error");
-      });
-
-      mostrarVista("verificacion");
-
-      if (inputs.length > 0) {
-        setTimeout(function () { inputs[0].focus(); }, 150);
-      }
+      return;
     }
 
-    function iniciarVerificacionOTP(datos) {
-      var codigo = generarCodigoOTP();
-      var ahora = Date.now();
-      datosPendientesOTP = {
-        nombre: datos.nombre,
-        email: datos.email,
-        telefono: datos.telefono || "",
-        mascota: datos.mascota || "",
-        raza: datos.raza || "Por registrar ✏️",
-        edad: datos.edad || "Por registrar ✏️",
-        hashClave: datos.hashClave || "",
-        codigoOtp: codigo,
-        timestamp: ahora,
-        expira: ahora + (5 * 60 * 1000) // TTL de 5 minutos
+    // Usuario real con emailVerified === true
+    var dbApi = window.PelitosDB;
+    if (dbApi && !dbApi.modoLocal) {
+      try {
+        await dbApi.sincronizarEstadoVerificado(fbUsuarioActual.uid);
+        perfilActual = await dbApi.obtenerPerfilUsuario(fbUsuarioActual.uid);
+      } catch (_) {
+        perfilActual = null;
+      }
+    }
+    if (!perfilActual) {
+      perfilActual = {
+        nombre: fbUsuarioActual.displayName || (fbUsuarioActual.email || "Tutor").split("@")[0],
+        email: fbUsuarioActual.email || "",
+        verificado: true
       };
-
-      try {
-        sessionStorage.setItem(CLAVE_STORAGE_OTP_PEND, JSON.stringify(datosPendientesOTP));
-      } catch (_) {}
-
-      renderizarVistaOTP(datosPendientesOTP);
-      iniciarCooldownReenviar(60);
-      mostrarToast("Código de seguridad enviado a tu WhatsApp y correo", "📲");
     }
 
-    /* Restaurar OTP si el usuario recarga la página o vuelve a la pestaña */
-    function restaurarOTPSiExiste() {
-      try {
-        var guardado = sessionStorage.getItem(CLAVE_STORAGE_OTP_PEND);
-        if (!guardado) return;
-        var datos = JSON.parse(guardado);
-        if (datos && datos.expira && Date.now() < datos.expira) {
-          datosPendientesOTP = datos;
-          renderizarVistaOTP(datos);
-          var segsRestantes = Math.max(1, Math.ceil((datos.expira - Date.now()) / 1000));
-          iniciarCooldownReenviar(Math.min(segsRestantes, 60));
-        } else {
-          sessionStorage.removeItem(CLAVE_STORAGE_OTP_PEND);
-        }
-      } catch (_) {}
+    actualizarCabeceraSesion();
+    if (esPagina("acceso")) {
+      renderizarDashboardVerificado();
+    }
+  }
+
+  /* ── Procesar enlace de retorno ?mode=verifyEmail&oobCode=... ── */
+  async function procesarCodigoAccionURL() {
+    if (!esPagina("acceso") || !window.location || !window.location.search) return;
+    var params = new URLSearchParams(window.location.search);
+    var mode = params.get("mode");
+    var oobCode = params.get("oobCode");
+    if (mode !== "verifyEmail" || !oobCode) return;
+
+    // Limpiar el código de la barra de direcciones de inmediato
+    try {
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+    } catch (_) {}
+
+    var dbApi = window.PelitosDB;
+    if (!dbApi || dbApi.modoLocal || !dbApi.auth || !dbApi.authModule) {
+      mostrarAlerta(traducirErrorFirebase({ code: "FIREBASE_NOT_CONFIGURED" }), "error", true);
+      return;
     }
 
-    /* ── Interacción con las 6 casillas numéricas de código OTP ─────────── */
-    var otpInputs = document.querySelectorAll(".auth-otp-digit");
-    otpInputs.forEach(function (input, idx) {
-      input.addEventListener("input", function () {
-        var val = input.value.replace(/\D/g, "");
-        input.value = val ? val.charAt(0) : "";
-        input.classList.remove("error");
-        var elStatus = document.getElementById("otp-status-msg");
-        if (elStatus) elStatus.textContent = "";
+    try {
+      await dbApi.authModule.applyActionCode(dbApi.auth, oobCode);
+      if (dbApi.auth.currentUser && !dbApi.auth.currentUser.isAnonymous) {
+        await dbApi.auth.currentUser.reload();
+        await dbApi.auth.currentUser.getIdToken(true);
+        await sincronizarEstadoAuth(dbApi.auth.currentUser);
+        mostrarAlerta("¡Correo electrónico verificado correctamente! Ya tienes acceso a tu panel.", "success", true);
+      } else {
+        mostrarVista("acceso");
+        mostrarAlerta("¡Correo electrónico verificado correctamente! Ahora inicia sesión con tu correo y contraseña.", "success", true);
+      }
+    } catch (err) {
+      mostrarAlerta(traducirErrorFirebase(err), "error", true);
+    }
+  }
 
-        if (input.value && idx < otpInputs.length - 1) {
-          otpInputs[idx + 1].focus();
-        }
-      });
+  /* ── Modal de edición de perfil (solo permitido si emailVerified === true) ── */
+  function abrirModalEditar() {
+    if (!esUsuarioVerificado(fbUsuarioActual)) {
+      mostrarAlerta("Debes iniciar sesión con un correo verificado para editar tu ficha.", "warning", true);
+      return;
+    }
+    var modal = document.getElementById("modal-editar-perfil");
+    if (!modal) return;
 
-      input.addEventListener("keydown", function (e) {
-        if (e.key === "Backspace" && !input.value && idx > 0) {
-          otpInputs[idx - 1].focus();
-        }
-      });
+    focoPrevioModal = document.activeElement;
+    mostrarErrorModalEdit("");
 
-      input.addEventListener("paste", function (e) {
-        e.preventDefault();
-        var pasteData = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "");
-        if (pasteData) {
-          otpInputs.forEach(function (inp, i) {
-            inp.value = pasteData.charAt(i) || "";
-            inp.classList.remove("error");
-          });
-          var targetIndex = Math.min(pasteData.length, otpInputs.length - 1);
-          otpInputs[targetIndex].focus();
-        }
+    var editNombre = document.getElementById("edit-nombre");
+    var editTel = document.getElementById("edit-tel");
+    var editMascota = document.getElementById("edit-mascota");
+    var editRaza = document.getElementById("edit-raza");
+    var editEdad = document.getElementById("edit-edad");
+
+    if (editNombre) editNombre.value = (perfilActual && perfilActual.nombre) || fbUsuarioActual.displayName || "";
+    if (editTel) editTel.value = (perfilActual && perfilActual.telefono) || "";
+    if (editMascota) editMascota.value = (perfilActual && perfilActual.mascota) || "";
+    if (editRaza) editRaza.value = (perfilActual && perfilActual.raza) || "";
+    if (editEdad) editEdad.value = (perfilActual && perfilActual.edad) || "";
+
+    modal.classList.add("abierto");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (editNombre) editNombre.focus();
+  }
+
+  function cerrarModalEditar() {
+    var modal = document.getElementById("modal-editar-perfil");
+    if (!modal || !modal.classList.contains("abierto")) return;
+    modal.classList.remove("abierto");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (focoPrevioModal && typeof focoPrevioModal.focus === "function") {
+      try { focoPrevioModal.focus(); } catch (_) {}
+    }
+  }
+
+  /* ── Cierre de sesión real ── */
+  async function cerrarSesion() {
+    var dbApi = window.PelitosDB;
+    window.clearInterval(cooldownTimer);
+    if (dbApi && dbApi.auth && dbApi.authModule && esUsuarioReal(dbApi.auth.currentUser)) {
+      try {
+        await dbApi.authModule.signOut(dbApi.auth);
+      } catch (err) {
+        mostrarAlerta(traducirErrorFirebase(err), "error", true);
+        return;
+      }
+    }
+    fbUsuarioActual = null;
+    perfilActual = null;
+    actualizarCabeceraSesion();
+    if (esPagina("acceso")) {
+      cerrarModalEditar();
+      mostrarVista("acceso");
+      mostrarAlerta("Has cerrado sesión correctamente.", "success", true);
+    }
+    mostrarToast("Sesión cerrada correctamente", "👋");
+  }
+
+  /* ── Asegurar que Firebase esté listo antes de enviar formularios ── */
+  async function requerirFirebaseListo() {
+    var dbApi = window.PelitosDB;
+    if (!dbApi) {
+      throw { code: "FIREBASE_NOT_CONFIGURED" };
+    }
+    await dbApi.whenReady();
+    if (!dbApi.isConfigured()) {
+      throw { code: "FIREBASE_NOT_CONFIGURED" };
+    }
+    if (dbApi.modoLocal || !dbApi.auth || !dbApi.authModule) {
+      throw { code: dbApi.initError || "auth/network-request-failed" };
+    }
+    return dbApi;
+  }
+
+  /* ── Conectar eventos de UI en pages/login.html ── */
+  function conectarEventosPaginaAcceso() {
+    if (!esPagina("acceso")) return;
+
+    // Cambio de pestañas acceso / registro
+    document.querySelectorAll("[data-auth-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        limpiarAlerta();
+        mostrarVista(btn.dataset.authTab);
       });
     });
 
-    /* ── Botón Verificar OTP y Activar Cuenta ───────────────────────────── */
-    var btnVerificarOTP = document.getElementById("btn-verificar-otp");
-    if (btnVerificarOTP) {
-      btnVerificarOTP.addEventListener("click", function () {
-        var checkRL = comprobarRateLimit("otp");
-        if (!checkRL.permitido) {
-          mostrarToast("Demasiados intentos fallidos. Bloqueado temporalmente por " + checkRL.segundosRestantes + "s", "🔒");
-          var elStatusMsg = document.getElementById("otp-status-msg");
-          if (elStatusMsg) elStatusMsg.textContent = "🔒 Demasiados intentos. Espera " + checkRL.segundosRestantes + " segundos.";
-          return;
+    // Botón "¿Olvidaste tu contraseña?"
+    var btnOlvide = document.getElementById("btn-olvide-clave");
+    if (btnOlvide) {
+      btnOlvide.addEventListener("click", function () {
+        limpiarAlerta();
+        var emailLogin = document.getElementById("page-email");
+        var emailReset = document.getElementById("reset-email");
+        if (emailLogin && emailReset && emailLogin.value.trim()) {
+          emailReset.value = emailLogin.value.trim();
         }
-
-        if (!datosPendientesOTP) {
-          mostrarToast("Por favor ingresa tus datos primero.", "⚠️");
-          mostrarVista("registro");
-          return;
-        }
-
-        if (Date.now() > datosPendientesOTP.expira) {
-          var elStatusMsg = document.getElementById("otp-status-msg");
-          if (elStatusMsg) elStatusMsg.textContent = "⚠️ El código ha expirado. Haz clic en 'Reenviar nuevo código'.";
-          mostrarToast("Código expirado (validez 5 minutos)", "⏳");
-          return;
-        }
-
-        var codigoIngresado = "";
-        otpInputs.forEach(function (inp) {
-          codigoIngresado += inp.value.trim();
-        });
-
-        var elStatusMsg = document.getElementById("otp-status-msg");
-
-        if (codigoIngresado.length < 6) {
-          if (elStatusMsg) elStatusMsg.textContent = "⚠️ Ingresa los 6 dígitos del código.";
-          otpInputs.forEach(function (inp) { inp.classList.add("error"); });
-          return;
-        }
-
-        if (codigoIngresado !== datosPendientesOTP.codigoOtp) {
-          var intento = registrarIntentoFallido("otp");
-          var intentosRest = Math.max(0, 5 - intento.fallos);
-          if (intento.bloqueadoHasta) {
-            if (elStatusMsg) elStatusMsg.textContent = "🔒 Has excedido los intentos permitidos. Bloqueado por 60 segundos.";
-            mostrarToast("Bloqueado por seguridad", "🔒");
-          } else {
-            if (elStatusMsg) elStatusMsg.textContent = "❌ Código incorrecto. Intentos restantes: " + intentosRest;
-            mostrarToast("Código incorrecto (" + intentosRest + " restantes)", "❌");
-          }
-          otpInputs.forEach(function (inp) { inp.classList.add("error"); });
-          return;
-        }
-
-        // ¡CÓDIGO VERIFICADO EXITOSAMENTE!
-        limpiarRateLimit("otp");
-        try {
-          sessionStorage.removeItem(CLAVE_STORAGE_OTP_PEND);
-        } catch (_) {}
-
-        var usuarioVerificado = {
-          nombre: datosPendientesOTP.nombre,
-          email: datosPendientesOTP.email,
-          telefono: datosPendientesOTP.telefono,
-          mascota: datosPendientesOTP.mascota,
-          raza: datosPendientesOTP.raza || "Por registrar ✏️",
-          edad: datosPendientesOTP.edad || "Por registrar ✏️",
-          hashClave: datosPendientesOTP.hashClave || "",
-          chartId: generarChartId(datosPendientesOTP.email),
-          verificado: true,
-          metodoVerificacion: "Código OTP (Email & WhatsApp)",
-          fechaVerificacion: new Date().toISOString()
-        };
-
-        // Guardar en la base de datos local persistente
-        var cuentas = obtenerCuentasStorage();
-        var idxExist = cuentas.findIndex(function (c) {
-          return c.email.toLowerCase() === usuarioVerificado.email.toLowerCase();
-        });
-        if (idxExist >= 0) {
-          // Mantener hash existente si no viene uno nuevo
-          if (!usuarioVerificado.hashClave && cuentas[idxExist].hashClave) {
-            usuarioVerificado.hashClave = cuentas[idxExist].hashClave;
-          }
-          cuentas[idxExist] = usuarioVerificado;
-        } else {
-          cuentas.push(usuarioVerificado);
-        }
-        guardarCuentasStorage(cuentas);
-
-        // Guardar sesión activa verificada
-        guardarUsuario(usuarioVerificado, true);
-        datosPendientesOTP = null;
-
-        if (window.PelitosAnalytics) {
-          window.PelitosAnalytics.trackRegistration({
-            metodo: "OTP_Verificado",
-            mascota: usuarioVerificado.mascota
-          });
-        }
-
-        mostrarToast("¡Verificación exitosa! Bienvenido/a a Pelitos.", "🎉");
+        mostrarVista("recuperar");
+        if (emailReset) emailReset.focus();
       });
     }
 
-    /* ── Botón Reenviar Código OTP ───────────────────────────────────────── */
-    var btnReenviarOTP = document.getElementById("btn-reenviar-otp");
-    if (btnReenviarOTP) {
-      btnReenviarOTP.addEventListener("click", function () {
-        if (!datosPendientesOTP) return;
-        var nuevoCodigo = generarCodigoOTP();
-        var ahora = Date.now();
-        datosPendientesOTP.codigoOtp = nuevoCodigo;
-        datosPendientesOTP.timestamp = ahora;
-        datosPendientesOTP.expira = ahora + (5 * 60 * 1000);
-
-        try {
-          sessionStorage.setItem(CLAVE_STORAGE_OTP_PEND, JSON.stringify(datosPendientesOTP));
-        } catch (_) {}
-
-        renderizarVistaOTP(datosPendientesOTP);
-        iniciarCooldownReenviar(60);
-        mostrarToast("Nuevo código de seguridad enviado", "🔄");
+    // Mostrar/ocultar contraseña accesible
+    document.querySelectorAll(".auth-toggle-pass").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.getElementById(btn.dataset.toggleFor);
+        if (!target) return;
+        var mostrar = target.type === "password";
+        target.type = mostrar ? "text" : "password";
+        btn.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+        btn.setAttribute("aria-pressed", mostrar ? "true" : "false");
       });
-    }
+    });
 
-    /* ── Botón Modificar Datos (Cancelar OTP) ────────────────────────────── */
-    var btnCancelarOTP = document.getElementById("btn-cancelar-otp");
-    if (btnCancelarOTP) {
-      btnCancelarOTP.addEventListener("click", function () {
-        try {
-          sessionStorage.removeItem(CLAVE_STORAGE_OTP_PEND);
-        } catch (_) {}
-        datosPendientesOTP = null;
-        mostrarVista("registro");
-      });
-    }
+    // Validación en vivo
+    document.querySelectorAll("[data-auth-validar]").forEach(function (input) {
+      input.addEventListener("input", function () { validarCampo(input); });
+      input.addEventListener("blur", function () { validarCampo(input); });
+    });
 
-    /* ── Manejo del Submit de Login por correo ───────────────────────────── */
+    // 1) FORMULARIO DE INICIO DE SESIÓN REAL
     var formLogin = document.getElementById("form-page-login");
     if (formLogin) {
-      formLogin.addEventListener("submit", function (e) {
+      formLogin.addEventListener("submit", async function (e) {
         e.preventDefault();
+        if (accionEnCurso) return;
+        limpiarAlerta();
 
-        // 🛡️ Filtro Antispam / Protección contra Bots (Honeypot)
-        var hpInput = document.getElementById("hp-login");
-        if (hpInput && hpInput.value.trim() !== "") {
-          return; // Bot interceptado silenciosamente
+        var hp = document.getElementById("hp-login");
+        if (hp && hp.value) return;
+
+        var inputEmail = document.getElementById("page-email");
+        var inputPass = document.getElementById("page-pass");
+        var chkRemember = document.getElementById("page-remember");
+        var btnSubmit = document.getElementById("btn-submit-login");
+
+        var okEmail = validarCampo(inputEmail);
+        var okPass = validarCampo(inputPass);
+        if (!okEmail) {
+          mostrarAlerta("Ingresa un correo electrónico válido para iniciar sesión.", "error", false);
+          if (inputEmail) inputEmail.focus();
+          return;
         }
-
-        // 🛡️ Rate Limiting en Login
-        var checkRL = comprobarRateLimit("login");
-        if (!checkRL.permitido) {
-          mostrarToast("Demasiados intentos fallidos. Bloqueado temporalmente por " + checkRL.segundosRestantes + "s", "🔒");
+        if (!okPass) {
+          mostrarAlerta("Ingresa tu contraseña (mínimo 6 caracteres).", "error", false);
+          if (inputPass) inputPass.focus();
           return;
         }
 
-        var emailInput = document.getElementById("page-email");
-        var passInput  = document.getElementById("page-pass");
+        accionEnCurso = true;
+        toggleBotonCargando(btnSubmit, true, "Verificando credenciales...");
 
-        if (!emailInput || !passInput) return;
-        var email = emailInput.value.trim().toLowerCase();
-        var pass  = passInput.value;
+        try {
+          var dbApi = await requerirFirebaseListo();
+          var email = sanitizarEntrada(inputEmail.value, 120).toLowerCase();
+          var clave = inputPass.value;
 
-        if (!validar(emailInput) || !validar(passInput)) {
-          mostrarToast("Por favor revisa tus credenciales", "⚠️");
-          return;
-        }
+          var persistencia = chkRemember && chkRemember.checked
+            ? dbApi.authModule.browserLocalPersistence
+            : dbApi.authModule.browserSessionPersistence;
+          await dbApi.authModule.setPersistence(dbApi.auth, persistencia);
 
-        var cuentas = obtenerCuentasStorage();
-        var encontrada = cuentas.find(function (c) {
-          return (c.email || "").toLowerCase() === email;
-        });
+          var cred = await dbApi.authModule.signInWithEmailAndPassword(dbApi.auth, email, clave);
+          await cred.user.reload();
 
-        if (encontrada && encontrada.verificado) {
-          // Comprobar contraseña de forma segura con SHA-256
-          hashearClave(pass, email).then(function (hashIngresado) {
-            if (encontrada.hashClave && encontrada.hashClave !== hashIngresado) {
-              var intento = registrarIntentoFallido("login");
-              var restantes = Math.max(0, 5 - intento.fallos);
-              if (intento.bloqueadoHasta) {
-                mostrarToast("Bloqueado por seguridad (demasiados intentos).", "🔒");
+          if (!cred.user.emailVerified) {
+            fbUsuarioActual = cred.user;
+            renderizarVistaVerificacion(cred.user);
+            actualizarCabeceraSesion();
+
+            try {
+              var resEnvio = await enviarCorreoVerificacionReal(cred.user, false);
+              if (resEnvio.enviado) {
+                mostrarAlerta(
+                  "Tu correo aún no está verificado. Enviamos automáticamente un correo real de verificación a " + email + ". Confirma el enlace para ingresar.",
+                  "warning",
+                  true
+                );
               } else {
-                mostrarToast("Contraseña incorrecta. (" + restantes + " intentos restantes)", "❌");
+                mostrarAlerta(
+                  "Tu correo (" + email + ") aún no está verificado. Revisa el enlace que ya te enviamos (incluye Spam) y luego presiona 'Ya verifiqué mi correo'.",
+                  "warning",
+                  true
+                );
               }
-              return;
+            } catch (errVerif) {
+              mostrarAlerta(
+                "Tu correo aún no está verificado. " + traducirErrorFirebase(errVerif),
+                "warning",
+                true
+              );
             }
-
-            // Credenciales válidas: reiniciar contador de fallos
-            limpiarRateLimit("login");
-
-            // Requiere verificar código OTP para autenticar la sesión
-            iniciarVerificacionOTP({
-              nombre: encontrada.nombre,
-              email: encontrada.email,
-              telefono: encontrada.telefono || "",
-              mascota: encontrada.mascota || "",
-              raza: encontrada.raza || "",
-              edad: encontrada.edad || "",
-              hashClave: hashIngresado
-            });
-          });
-        } else {
-          registrarIntentoFallido("login");
-          mostrarToast("No encontramos una cuenta con este correo. Regístrate aquí para crear tu cuenta.", "ℹ️");
-          mostrarVista("registro");
-          var regEmail = document.getElementById("reg-email");
-          if (regEmail) regEmail.value = email;
-        }
-      });
-    }
-
-    /* ── Manejo del Submit de Registro (Pasa obligatoriamente por OTP) ──── */
-    var formRegistro = document.getElementById("form-page-registro");
-    if (formRegistro) {
-      formRegistro.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        // 🛡️ Filtro Antispam / Protección contra Bots (Honeypot)
-        var hpInput = document.getElementById("hp-reg");
-        if (hpInput && hpInput.value.trim() !== "") {
-          return; // Bot interceptado silenciosamente
-        }
-
-        var nomInput   = document.getElementById("reg-nombre");
-        var emailInput = document.getElementById("reg-email");
-        var telInput   = document.getElementById("reg-tel");
-        var petInput   = document.getElementById("reg-mascota");
-        var passInput  = document.getElementById("reg-pass");
-        var terminos   = document.getElementById("reg-terminos");
-
-        if (!nomInput || !emailInput || !passInput) return;
-        if (
-          !validar(nomInput) ||
-          !validar(emailInput) ||
-          (telInput && !validar(telInput)) ||
-          !validar(passInput)
-        ) {
-          mostrarToast("Completa los campos obligatorios correctamente", "⚠️");
-          return;
-        }
-        if (terminos && !terminos.checked) {
-          mostrarToast("Debes aceptar el consentimiento de contacto", "⚠️");
-          return;
-        }
-
-        var emailVal = emailInput.value.trim().toLowerCase();
-        var telVal   = telInput ? telInput.value.replace(/\D/g, "") : "";
-        var nomVal   = nomInput.value.trim();
-        var petVal   = petInput ? petInput.value.trim() : "";
-        var passVal  = passInput.value;
-
-        // Comprobar si ya existe una cuenta con este email
-        var cuentas = obtenerCuentasStorage();
-        var yaExiste = cuentas.some(function (c) {
-          return (c.email || "").toLowerCase() === emailVal;
-        });
-
-        if (yaExiste) {
-          mostrarToast("Ya existe una cuenta con este correo. Inicia sesión con tu contraseña.", "ℹ️");
-          mostrarVista("acceso");
-          var pageEmail = document.getElementById("page-email");
-          if (pageEmail) pageEmail.value = emailVal;
-          return;
-        }
-
-        // Cifrar la contraseña con SHA-256 e iniciar verificación OTP
-        hashearClave(passVal, emailVal).then(function (hashCalculado) {
-          iniciarVerificacionOTP({
-            nombre: sanitizarTexto(nomVal, 60),
-            email: sanitizarTexto(emailVal, 80),
-            telefono: sanitizarTexto(telVal, 20),
-            mascota: petVal ? sanitizarTexto(petVal, 60) : "Mi Mascota",
-            raza: "Canino • Por registrar ✏️",
-            edad: "Por registrar ✏️",
-            hashClave: hashCalculado
-          });
-        });
-      });
-    }
-
-    /* ── Modal Editar Perfil y Mascota ───────────────────────────────────── */
-    var modalEditar       = document.getElementById("modal-editar-perfil");
-    var btnAbrirEditar    = document.getElementById("btn-abrir-editar-perfil");
-    var btnCerrarEditar   = document.getElementById("btn-cerrar-modal-edit");
-    var formEditarPerfil  = document.getElementById("form-editar-perfil");
-
-    var focoAntesEditar = null;
-    function abrirModalEditar() {
-      if (!modalEditar) return;
-      focoAntesEditar = document.activeElement;
-      var user = usuarioActual();
-      if (user) {
-        var fn = document.getElementById("edit-nombre");
-        var ft = document.getElementById("edit-tel");
-        var fm = document.getElementById("edit-mascota");
-        var fr = document.getElementById("edit-raza");
-        var fe = document.getElementById("edit-edad");
-        if (fn) fn.value = user.nombre  || "";
-        if (ft) ft.value = user.telefono || "";
-        if (fm) fm.value = user.mascota  || "";
-        if (fr) fr.value = user.raza     || "";
-        if (fe) fe.value = user.edad     || "";
-      }
-      modalEditar.classList.add("abierto");
-      modalEditar.setAttribute("aria-hidden", "false");
-      var primerInput = modalEditar.querySelector("input");
-      if (primerInput) primerInput.focus();
-    }
-    function cerrarModalEditar() {
-      if (!modalEditar) return;
-      modalEditar.classList.remove("abierto");
-      modalEditar.setAttribute("aria-hidden", "true");
-      if (focoAntesEditar && typeof focoAntesEditar.focus === "function") {
-        focoAntesEditar.focus();
-      }
-    }
-
-    if (btnAbrirEditar)  btnAbrirEditar.addEventListener("click",  abrirModalEditar);
-    if (btnCerrarEditar) btnCerrarEditar.addEventListener("click", cerrarModalEditar);
-    if (modalEditar) {
-      modalEditar.addEventListener("click", function (e) {
-        if (e.target === modalEditar) cerrarModalEditar();
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && modalEditar.classList.contains("abierto")) {
-          cerrarModalEditar();
-        }
-      });
-    }
-
-    if (formEditarPerfil) {
-      formEditarPerfil.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var user = usuarioActual();
-        if (!user) return;
-
-        var fn = document.getElementById("edit-nombre");
-        var ft = document.getElementById("edit-tel");
-        var fm = document.getElementById("edit-mascota");
-        var fr = document.getElementById("edit-raza");
-        var fe = document.getElementById("edit-edad");
-
-        var nombreNuevo = fn ? sanitizarTexto(fn.value.trim(), 60) : user.nombre;
-        if (!nombreNuevo || nombreNuevo.length < 2) {
-          mostrarToast("El nombre del tutor es obligatorio", "⚠️"); return;
-        }
-        var mascotaNueva = fm ? sanitizarTexto(fm.value.trim(), 60) : user.mascota;
-        if (!mascotaNueva) {
-          mostrarToast("Escribe el nombre de la mascota", "⚠️"); return;
-        }
-
-        user.nombre   = nombreNuevo;
-        user.telefono = ft ? sanitizarTexto(ft.value.trim().replace(/\D/g, ""), 20) : (user.telefono || "");
-        user.mascota  = mascotaNueva;
-        user.raza     = fr ? sanitizarTexto(fr.value.trim(), 60)  : (user.raza || "");
-        user.edad     = fe ? sanitizarTexto(fe.value.trim(), 30)  : (user.edad || "");
-
-        // Actualizar en la base de datos de cuentas
-        var cuentas = obtenerCuentasStorage();
-        var idxU = cuentas.findIndex(function (c) {
-          return (c.email || "").toLowerCase() === (user.email || "").toLowerCase();
-        });
-        if (idxU >= 0) {
-          if (!user.hashClave && cuentas[idxU].hashClave) {
-            user.hashClave = cuentas[idxU].hashClave;
+            return;
           }
-          user.verificado = true;
-          cuentas[idxU] = Object.assign({}, cuentas[idxU], user);
-        } else {
-          cuentas.push(user);
-        }
-        guardarCuentasStorage(cuentas);
 
-        guardarUsuario(user, true);
-        cerrarModalEditar();
-        mostrarToast("¡Ficha actualizada correctamente! 🐾", "✅");
+          // Correo confirmado por Firebase Authentication
+          if (inputPass) inputPass.value = "";
+          await sincronizarEstadoAuth(cred.user);
+          mostrarAlerta("¡Inicio de sesión exitoso! Bienvenido/a a Pelitos Veterinaria.", "success", true);
+          mostrarToast("Inicio de sesión exitoso", "✅");
+        } catch (err) {
+          mostrarAlerta(traducirErrorFirebase(err), "error", true);
+        } finally {
+          accionEnCurso = false;
+          toggleBotonCargando(btnSubmit, false);
+        }
       });
     }
 
-    /* ── Botón de Cerrar Sesión en Dashboard ─────────────────────────────── */
-    var btnCerrarSesion = document.getElementById("btn-cerrar-sesion");
-    if (btnCerrarSesion) {
-      btnCerrarSesion.addEventListener("click", cerrarSesion);
+    // 2) FORMULARIO DE REGISTRO REAL CON VERIFICACIÓN POR CORREO
+    var formReg = document.getElementById("form-page-registro");
+    if (formReg) {
+      formReg.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (accionEnCurso) return;
+        limpiarAlerta();
+
+        var hp = document.getElementById("hp-reg");
+        if (hp && hp.value) return;
+
+        var inNombre = document.getElementById("reg-nombre");
+        var inEmail = document.getElementById("reg-email");
+        var inTel = document.getElementById("reg-tel");
+        var inMascota = document.getElementById("reg-mascota");
+        var inPass = document.getElementById("reg-pass");
+        var inTerm = document.getElementById("reg-terminos");
+        var btnSubmit = document.getElementById("btn-submit-registro");
+
+        var checks = [
+          { el: inNombre, ok: validarCampo(inNombre), msg: "Ingresa tu nombre y apellido válido." },
+          { el: inEmail, ok: validarCampo(inEmail), msg: "Ingresa un correo electrónico válido." },
+          { el: inTel, ok: validarCampo(inTel), msg: "Ingresa un número de WhatsApp válido (mínimo 9 dígitos)." },
+          { el: inPass, ok: validarCampo(inPass), msg: "Crea una contraseña de al menos 6 caracteres." }
+        ];
+        for (var i = 0; i < checks.length; i++) {
+          if (!checks[i].ok) {
+            mostrarAlerta(checks[i].msg, "error", false);
+            if (checks[i].el) checks[i].el.focus();
+            return;
+          }
+        }
+        if (inTerm && !inTerm.checked) {
+          mostrarAlerta("Debes aceptar la casilla de autorización de contacto por WhatsApp para crear tu cuenta.", "error", false);
+          inTerm.focus();
+          return;
+        }
+
+        accionEnCurso = true;
+        toggleBotonCargando(btnSubmit, true, "Creando cuenta y enviando correo...");
+
+        try {
+          var dbApi = await requerirFirebaseListo();
+          var nombre = sanitizarEntrada(inNombre.value, 80);
+          var email = sanitizarEntrada(inEmail.value, 120).toLowerCase();
+          var telefono = sanitizarEntrada(inTel.value, 20);
+          var mascota = sanitizarEntrada(inMascota ? inMascota.value : "", 60);
+          var clave = inPass.value;
+
+          var cred = await dbApi.authModule.createUserWithEmailAndPassword(dbApi.auth, email, clave);
+          try {
+            await dbApi.authModule.updateProfile(cred.user, { displayName: nombre });
+          } catch (_) {}
+
+          try {
+            await dbApi.crearPerfilUsuario(cred.user.uid, {
+              nombre: nombre,
+              email: email,
+              telefono: telefono,
+              mascota: mascota
+            });
+          } catch (errPerfil) {
+            console.warn("[Pelitos Auth] No se pudo crear perfil inicial en Firestore:", errPerfil && errPerfil.message ? errPerfil.message : errPerfil);
+          }
+
+          await enviarCorreoVerificacionReal(cred.user, true);
+
+          fbUsuarioActual = cred.user;
+          renderizarVistaVerificacion(cred.user);
+          actualizarCabeceraSesion();
+          mostrarAlerta(
+            "Cuenta creada correctamente. Enviamos un correo real de verificación a " + email + ". Confirma el enlace en tu correo para desbloquear tu panel.",
+            "info",
+            true
+          );
+        } catch (err) {
+          mostrarAlerta(traducirErrorFirebase(err), "error", true);
+        } finally {
+          accionEnCurso = false;
+          toggleBotonCargando(btnSubmit, false);
+        }
+      });
     }
 
-    // Inicializar estado visual al cargar
-    actualizarVistaDashboard();
-    restaurarOTPSiExiste();
+    // 3) RECUPERACIÓN REAL DE CONTRASEÑA (sendPasswordResetEmail)
+    var formReset = document.getElementById("form-page-reset");
+    if (formReset) {
+      formReset.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (accionEnCurso) return;
+        limpiarAlerta();
 
-    window.addEventListener("storage", function (e) {
-      if (e.key === CLAVE_STORAGE_SESION) {
-        sesion = obtenerSesionStorage();
-        actualizarVistaDashboard();
+        var inEmail = document.getElementById("reset-email");
+        var btnSubmit = document.getElementById("btn-submit-reset");
+        if (!validarCampo(inEmail)) {
+          mostrarAlerta("Ingresa un correo electrónico válido para restablecer tu contraseña.", "error", false);
+          if (inEmail) inEmail.focus();
+          return;
+        }
+
+        accionEnCurso = true;
+        toggleBotonCargando(btnSubmit, true, "Enviando enlace...");
+        try {
+          var dbApi = await requerirFirebaseListo();
+          var email = sanitizarEntrada(inEmail.value, 120).toLowerCase();
+          await dbApi.authModule.sendPasswordResetEmail(dbApi.auth, email);
+          mostrarAlerta(
+            "Si el correo " + email + " está registrado, te enviamos un enlace oficial para restablecer tu contraseña. Revisa tu bandeja de entrada y Spam.",
+            "success",
+            true
+          );
+        } catch (err) {
+          mostrarAlerta(traducirErrorFirebase(err), "error", true);
+        } finally {
+          accionEnCurso = false;
+          toggleBotonCargando(btnSubmit, false);
+        }
+      });
+    }
+
+    // 4) COMPROBAR VERIFICACIÓN REAL DEL CORREO (reload + emailVerified)
+    var btnComprobar = document.getElementById("btn-comprobar-verificacion");
+    if (btnComprobar) {
+      btnComprobar.addEventListener("click", async function () {
+        if (accionEnCurso) return;
+        limpiarAlerta();
+        accionEnCurso = true;
+        toggleBotonCargando(btnComprobar, true, "Comprobando en Firebase...");
+
+        try {
+          var dbApi = await requerirFirebaseListo();
+          var user = dbApi.auth.currentUser;
+          if (!esUsuarioReal(user)) {
+            mostrarVista("acceso");
+            mostrarAlerta("Tu sesión expiró. Inicia sesión nuevamente para continuar.", "warning", true);
+            return;
+          }
+
+          await user.reload();
+          await user.getIdToken(true);
+
+          if (!user.emailVerified) {
+            mostrarAlerta(
+              "Tu correo (" + user.email + ") todavía aparece como NO verificado en Firebase. Abre el enlace oficial en tu correo (revisa también Spam) y vuelve a presionar este botón.",
+              "warning",
+              true
+            );
+            return;
+          }
+
+          await sincronizarEstadoAuth(user);
+          mostrarAlerta("¡Correo verificado correctamente! Bienvenido/a a tu panel de Pelitos Veterinaria.", "success", true);
+          mostrarToast("Correo verificado y acceso concedido", "✅");
+        } catch (err) {
+          mostrarAlerta(traducirErrorFirebase(err), "error", true);
+        } finally {
+          accionEnCurso = false;
+          toggleBotonCargando(btnComprobar, false);
+        }
+      });
+    }
+
+    // 5) REENVIAR CORREO DE VERIFICACIÓN REAL
+    var btnReenviar = document.getElementById("btn-reenviar-verificacion");
+    if (btnReenviar) {
+      btnReenviar.addEventListener("click", async function () {
+        if (accionEnCurso || cooldownRestante > 0) return;
+        limpiarAlerta();
+        accionEnCurso = true;
+        btnReenviar.disabled = true;
+
+        try {
+          var dbApi = await requerirFirebaseListo();
+          var user = dbApi.auth.currentUser;
+          if (!esUsuarioReal(user)) {
+            mostrarVista("acceso");
+            mostrarAlerta("Inicia sesión nuevamente para reenviar el correo de verificación.", "warning", true);
+            return;
+          }
+          await enviarCorreoVerificacionReal(user, true);
+          mostrarAlerta("Te reenviamos un nuevo correo real de verificación a " + user.email + ". Revisa también Spam o Promociones.", "info", true);
+        } catch (err) {
+          btnReenviar.disabled = false;
+          mostrarAlerta(traducirErrorFirebase(err), "error", true);
+        } finally {
+          accionEnCurso = false;
+        }
+      });
+    }
+
+    // 6) SALIR DESDE VERIFICACIÓN / CERRAR SESIÓN
+    var btnSalirVerif = document.getElementById("btn-salir-verificacion");
+    if (btnSalirVerif) {
+      btnSalirVerif.addEventListener("click", function () { cerrarSesion(); });
+    }
+    var btnLogout = document.getElementById("btn-cerrar-sesion");
+    if (btnLogout) {
+      btnLogout.addEventListener("click", function () { cerrarSesion(); });
+    }
+
+    // 7) EDICIÓN DE PERFIL VERIFICADO EN FIRESTORE
+    var btnAbrirEdit = document.getElementById("btn-abrir-editar-perfil");
+    var btnCerrarEdit = document.getElementById("btn-cerrar-modal-edit");
+    var modalEdit = document.getElementById("modal-editar-perfil");
+    var formEdit = document.getElementById("form-editar-perfil");
+
+    if (btnAbrirEdit) btnAbrirEdit.addEventListener("click", abrirModalEditar);
+    if (btnCerrarEdit) btnCerrarEdit.addEventListener("click", cerrarModalEditar);
+    if (modalEdit) {
+      modalEdit.addEventListener("click", function (e) {
+        if (e.target === modalEdit) cerrarModalEditar();
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") cerrarModalEditar();
+    });
+
+    if (formEdit) {
+      formEdit.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (accionEnCurso) return;
+        mostrarErrorModalEdit("");
+
+        if (!esUsuarioVerificado(fbUsuarioActual)) {
+          cerrarModalEditar();
+          mostrarAlerta("Acceso denegado: tu correo debe estar verificado para guardar cambios.", "warning", true);
+          return;
+        }
+
+        var inNombre = document.getElementById("edit-nombre");
+        var inTel = document.getElementById("edit-tel");
+        var inMascota = document.getElementById("edit-mascota");
+        var inRaza = document.getElementById("edit-raza");
+        var inEdad = document.getElementById("edit-edad");
+        var btnGuardar = document.getElementById("btn-guardar-perfil");
+
+        var nombre = sanitizarEntrada(inNombre ? inNombre.value : "", 80);
+        var telefono = sanitizarEntrada(inTel ? inTel.value : "", 20);
+        var mascota = sanitizarEntrada(inMascota ? inMascota.value : "", 60);
+        var raza = sanitizarEntrada(inRaza ? inRaza.value : "", 60);
+        var edad = sanitizarEntrada(inEdad ? inEdad.value : "", 30);
+
+        if (nombre.length < 3) {
+          mostrarErrorModalEdit("Ingresa tu nombre completo (mínimo 3 caracteres).");
+          if (inNombre) inNombre.focus();
+          return;
+        }
+        if (telefono && telefono.replace(/\D/g, "").length < 9) {
+          mostrarErrorModalEdit("Si ingresas un teléfono, debe tener al menos 9 dígitos.");
+          if (inTel) inTel.focus();
+          return;
+        }
+
+        accionEnCurso = true;
+        toggleBotonCargando(btnGuardar, true, "Guardando...");
+
+        try {
+          var dbApi = await requerirFirebaseListo();
+          await dbApi.actualizarPerfilUsuario(fbUsuarioActual.uid, {
+            nombre: nombre,
+            telefono: telefono,
+            mascota: mascota,
+            raza: raza,
+            edad: edad
+          });
+          try {
+            await dbApi.authModule.updateProfile(fbUsuarioActual, { displayName: nombre });
+          } catch (_) {}
+
+          perfilActual = Object.assign({}, perfilActual || {}, {
+            nombre: nombre,
+            telefono: telefono,
+            mascota: mascota,
+            raza: raza,
+            edad: edad,
+            verificado: true
+          });
+
+          cerrarModalEditar();
+          actualizarCabeceraSesion();
+          renderizarDashboardVerificado();
+          mostrarAlerta("Cambios guardados correctamente en tu cuenta.", "success", true);
+          mostrarToast("Perfil actualizado", "✅");
+        } catch (err) {
+          mostrarErrorModalEdit(traducirErrorFirebase(err));
+        } finally {
+          accionEnCurso = false;
+          toggleBotonCargando(btnGuardar, false);
+        }
+      });
+    }
+  }
+
+  /* ── Inicialización principal conectada a Firebase Auth ── */
+  async function iniciar() {
+    conectarEventosPaginaAcceso();
+    actualizarCabeceraSesion();
+
+    if (esPagina("acceso")) {
+      mostrarVista("acceso");
+    }
+
+    var dbApi = window.PelitosDB;
+    if (!dbApi) {
+      if (esPagina("acceso")) {
+        mostrarAlerta(traducirErrorFirebase({ code: "FIREBASE_NOT_CONFIGURED" }), "warning", false);
       }
+      return;
+    }
+
+    await dbApi.whenReady();
+
+    if (!dbApi.isConfigured()) {
+      if (esPagina("acceso")) {
+        mostrarAlerta(traducirErrorFirebase({ code: "FIREBASE_NOT_CONFIGURED" }), "warning", false);
+      }
+      return;
+    }
+
+    if (dbApi.modoLocal || !dbApi.auth || !dbApi.authModule) {
+      if (esPagina("acceso")) {
+        mostrarAlerta(traducirErrorFirebase({ code: dbApi.initError || "auth/network-request-failed" }), "error", false);
+      }
+      return;
+    }
+
+    await procesarCodigoAccionURL();
+
+    // Observador oficial en tiempo real de Firebase Authentication
+    dbApi.authModule.onAuthStateChanged(dbApi.auth, function (user) {
+      sincronizarEstadoAuth(user);
     });
   }
 
   window.PelitosAuth = {
     mostrarToast: mostrarToast,
-    guardarUsuario: guardarUsuario,
-    usuarioActual: usuarioActual,
+    usuarioActual: function () {
+      return esUsuarioVerificado(fbUsuarioActual) ? Object.assign({ uid: fbUsuarioActual.uid, email: fbUsuarioActual.email, emailVerified: true }, perfilActual || {}) : null;
+    },
+    estaVerificado: function () {
+      return esUsuarioVerificado(fbUsuarioActual);
+    },
     cerrarSesion: cerrarSesion,
-    abrirModal: abrirModal,
     mostrarVista: mostrarVista,
-    validarCampo: validar,
-    actualizarCabecera: actualizarCabeceraSesion,
-    hashearClave: hashearClave
+    validarCampo: validarCampo,
+    actualizarCabecera: actualizarCabeceraSesion
   };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      iniciar();
-      actualizarCabeceraSesion();
-    });
+    document.addEventListener("DOMContentLoaded", iniciar);
   } else {
     iniciar();
-    actualizarCabeceraSesion();
   }
 })();
 
@@ -2515,6 +2590,8 @@ function esPagina(nombre) {
         el.dataset.falloImagen = "1";
         el.removeAttribute("src");
         el.classList.add("img-sin-foto");
+        var mediaWrap = el.closest && el.closest(".ps-card__media");
+        if (mediaWrap) mediaWrap.classList.add("imagen-error");
       }
     },
     true
@@ -2963,7 +3040,7 @@ function esPagina(nombre) {
       '<button type="button" class="ps-card__link" data-accion="abrir-opciones" data-id="' + esc(p.id) + '" aria-label="Ver ' + esc(p.titulo) + '"></button>' +
       etiquetaOferta +
       '<div class="ps-card__media">' +
-      '<img src="' + esc(p.imagen) + '" alt="' + esc(p.titulo) + '" loading="lazy" decoding="async" onerror="this.closest(\'.ps-card__media\').classList.add(\'imagen-error\')" />' +
+      '<img src="' + esc(p.imagen) + '" alt="' + esc(p.titulo) + '" loading="lazy" decoding="async" />' +
       "</div>" +
       '<div class="ps-card__cuerpo">' +
       '<p class="ps-card__marca">' + esc(marcaDe(p)) + "</p>" +
@@ -4319,11 +4396,6 @@ function esPagina(nombre) {
       abrirExterno(urlWhatsApp);
     });
   }
-
-  // Año dinámico
-  document.querySelectorAll("[data-anio]").forEach((el) => {
-    el.textContent = String(new Date().getFullYear());
-  });
 })();
 
 
@@ -4497,6 +4569,11 @@ function esPagina(nombre) {
 
       input.parentElement.classList.toggle("campo--ok", ok && valor.length > 0);
       input.parentElement.classList.toggle("campo--mal", !ok && valor.length > 0);
+      if (!ok && valor.length > 0) {
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        input.removeAttribute("aria-invalid");
+      }
       if (pista) pista.textContent = msg;
       return ok;
     }
@@ -5150,6 +5227,7 @@ function esPagina(nombre) {
     caja.className = "din-lightbox";
     caja.setAttribute("role", "dialog");
     caja.setAttribute("aria-modal", "true");
+    caja.setAttribute("aria-hidden", "true");
     caja.setAttribute("aria-label", "Galería de fotos");
     caja.innerHTML =
       '<button type="button" class="din-lightbox__cerrar" aria-label="Cerrar galería">&times;</button>' +
@@ -5161,7 +5239,9 @@ function esPagina(nombre) {
 
     var img = caja.querySelector("img");
     var pie = caja.querySelector(".din-lightbox__pie");
+    var btnCerrar = caja.querySelector(".din-lightbox__cerrar");
     var indice = 0;
+    var focoPrevio = null;
 
     function mostrar(i) {
       indice = (i + imagenes.length) % imagenes.length;
@@ -5173,13 +5253,21 @@ function esPagina(nombre) {
     }
 
     function abrir(i) {
+      focoPrevio = document.activeElement;
       mostrar(i);
       caja.classList.add("abierto");
+      caja.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      if (btnCerrar) btnCerrar.focus();
     }
     function cerrar() {
+      if (!caja.classList.contains("abierto")) return;
       caja.classList.remove("abierto");
+      caja.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
+      if (focoPrevio && typeof focoPrevio.focus === "function") {
+        focoPrevio.focus();
+      }
     }
 
     imagenes.forEach(function (el, i) {
@@ -5412,18 +5500,27 @@ function esPagina(nombre) {
      --------------------------------------------------------- */
   window.enviarUbicacion = function () {
     var input = document.getElementById("movil-direccion");
+    var cajaErr = document.getElementById("ubicacion-error");
     var direccion = input ? input.value.trim() : "";
-    if (!direccion) {
+    if (direccion.length < 5) {
+      if (cajaErr) {
+        cajaErr.textContent = "⚠️ Por favor escribe tu dirección o referencia en Huánuco (mínimo 5 caracteres).";
+        cajaErr.hidden = false;
+      }
       if (input) {
+        input.setAttribute("aria-invalid", "true");
         input.focus();
-        input.style.borderColor = "#e11d48";
-        input.placeholder = "Por favor escribe tu dirección primero";
-        setTimeout(function () {
-          input.style.borderColor = "rgba(124,58,237,.25)";
-          input.placeholder = "Ej: Jr. Los Pinos 345, Las Moras, Huánuco";
-        }, 2500);
+        input.style.borderColor = "#dc2626";
       }
       return;
+    }
+    if (cajaErr) {
+      cajaErr.textContent = "";
+      cajaErr.hidden = true;
+    }
+    if (input) {
+      input.removeAttribute("aria-invalid");
+      input.style.borderColor = "rgba(124,58,237,.25)";
     }
     var mensaje =
       "Hola Pelitos Móvil 🚐, quiero solicitar el servicio a domicilio.\n\n" +
@@ -5432,7 +5529,136 @@ function esPagina(nombre) {
     abrirExterno(enlaceWhatsapp(mensaje, SITE.whatsapp.consultorio));
   };
 
+  /* ---------------------------------------------------------
+     9. Fondo animado tipo nieve con iconos temáticos por sección
+        - Estética: peine, shampoo, secadora, tijeras, tina, toalla
+        - PetShop: alimento, cortaúñas, hueso, farmacia, plato, cama, transportadora
+        - Veterinaria / Clínica / Lab / resto: perro, estetoscopio, cápsulas,
+          doctora veterinaria, gato, vacuna, laboratorio, dental
+     --------------------------------------------------------- */
+  function fondoNieveTematico() {
+    if (document.getElementById("pelitos-fondo-nieve")) return;
+    if (!document.body) return;
+
+    var pagina = (document.body.dataset && document.body.dataset.pagina) || "inicio";
+    var enPages = window.location && /\/pages\//i.test(window.location.pathname || "");
+    var baseRuta = (enPages ? "../" : "") + "images/fondos/";
+
+    var SETS = {
+      veterinaria: [
+        "veterinaria/perro.png",
+        "veterinaria/estetoscopio.png",
+        "veterinaria/capsulas.png",
+        "veterinaria/veterinaria.png",
+        "veterinaria/gato.png",
+        "veterinaria/vacuna.png",
+        "veterinaria/laboratorio.png",
+        "veterinaria/dental.png"
+      ],
+      laboratorio: [
+        "veterinaria/laboratorio.png",
+        "veterinaria/vacuna.png",
+        "veterinaria/estetoscopio.png",
+        "veterinaria/capsulas.png",
+        "veterinaria/veterinaria.png",
+        "veterinaria/perro.png",
+        "veterinaria/gato.png",
+        "veterinaria/dental.png"
+      ],
+      estetica: [
+        "estetica/peine.png",
+        "estetica/shampoo.png",
+        "estetica/secadora.png",
+        "estetica/tijeras.png",
+        "estetica/tina.png",
+        "estetica/toalla.png"
+      ],
+      petshop: [
+        "petshop/alimento.png",
+        "petshop/cortaunas.png",
+        "petshop/hueso.png",
+        "petshop/farmacia.png",
+        "petshop/plato.png",
+        "petshop/cama.png",
+        "petshop/transportadora.png"
+      ]
+    };
+
+    var tema = "veterinaria";
+    if (pagina === "estetica") tema = "estetica";
+    else if (pagina === "petshop") tema = "petshop";
+    else if (pagina === "laboratorio") tema = "laboratorio";
+
+    var iconos = SETS[tema] || SETS.veterinaria;
+    var esMovil = window.innerWidth <= 768;
+    var cantidad = esMovil ? 22 : 42;
+
+    var capa = document.createElement("div");
+    capa.id = "pelitos-fondo-nieve";
+    capa.className = "pelitos-fondo-nieve";
+    capa.setAttribute("aria-hidden", "true");
+    capa.dataset.temaFondo = tema;
+
+    var frag = document.createDocumentFragment();
+    var pasoX = 96 / cantidad;
+
+    for (var i = 0; i < cantidad; i++) {
+      // Distribución orgánica en 2 planos de profundidad (más abundante y pareja)
+      var semilla = (i * 37 + 13) % 100;
+      var semilla2 = (i * 53 + 29) % 100;
+      var semilla3 = (i * 71 + 7) % 100;
+      var xPct = (1.5 + i * pasoX + ((semilla % 10) - 5) * 0.45).toFixed(2);
+      var tamPx = esMovil
+        ? (26 + (semilla % 20))
+        : (32 + (semilla % 28));
+      var durSeg = (14 + (semilla2 % 15)).toFixed(1);
+      // Repartir el progreso inicial uniformemente (0% a 100% del recorrido) para cubrir toda la pantalla desde el segundo 0
+      var fraccionInicio = ((i * 0.61803398875) % 1);
+      var delaySeg = (-1 * fraccionInicio * Number(durSeg)).toFixed(2);
+      var durMecer = (4.2 + (semilla % 36) / 10).toFixed(1);
+      var delayMecer = (-1 * ((semilla3 % 50) / 10)).toFixed(1);
+      var vaivenPx = (14 + (semilla % 20)) + "px";
+      var giroDeg = (10 + (semilla2 % 16)) + "deg";
+      var opacidad = (0.24 + ((semilla3 % 13) * 0.01)).toFixed(2);
+      var yEstatico = (5 + ((i * 23) % 88)) + "%";
+
+      var copo = document.createElement("span");
+      copo.className = "pelitos-nieve__copo";
+      copo.style.setProperty("--x", xPct + "%");
+      copo.style.setProperty("--tam", tamPx + "px");
+      copo.style.setProperty("--dur", durSeg + "s");
+      copo.style.setProperty("--delay", delaySeg + "s");
+      copo.style.setProperty("--dur-mecer", durMecer + "s");
+      copo.style.setProperty("--delay-mecer", delayMecer + "s");
+      copo.style.setProperty("--vaiven", vaivenPx);
+      copo.style.setProperty("--giro", giroDeg);
+      copo.style.setProperty("--op", opacidad);
+      copo.style.setProperty("--y-estatico", yEstatico);
+
+      var img = document.createElement("img");
+      img.className = "pelitos-nieve__icono";
+      img.src = baseRuta + iconos[i % iconos.length];
+      img.alt = "";
+      img.width = 112;
+      img.height = 112;
+      img.decoding = "async";
+      img.setAttribute("aria-hidden", "true");
+
+      copo.appendChild(img);
+      frag.appendChild(copo);
+    }
+
+    capa.appendChild(frag);
+    document.body.insertBefore(capa, document.body.firstChild);
+
+    // Pausar animaciones si la pestaña no está visible para ahorrar batería y CPU
+    document.addEventListener("visibilitychange", function () {
+      capa.classList.toggle("pausado", document.hidden);
+    });
+  }
+
   listo(function () {
+    try { fondoNieveTematico(); } catch (e) {}
     try { barraProgreso(); } catch (e) {}
     try { revelados(); } catch (e) {}
     try { tarjetasVivas(); } catch (e) {}
