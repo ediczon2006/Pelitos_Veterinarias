@@ -575,7 +575,7 @@
 }
 .groomer-card-secundaria-img {
   position: relative;
-  height: 380px;
+  height: 480px;
   overflow: hidden;
   background: #f8fafc;
 }
@@ -583,9 +583,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center center;
   display: block;
   transition: transform 0.35s ease;
+}
+@media (max-width: 680px) {
+  .groomer-card-secundaria-img {
+    height: 420px;
+  }
 }
 .groomer-card-secundaria:hover .groomer-card-secundaria-img img {
   transform: scale(1.03);

@@ -827,7 +827,11 @@
       if (mejorEntrada && mejorPuntaje > 0) {
         triageAnalysis.urgencia = mejorEntrada.urgencia;
         triageAnalysis.servicioSugerido = mejorEntrada.servicio;
-        if (mejorEntrada.sintomasDetectados) {
+        if (
+          mejorEntrada.id &&
+          ["precios", "horarios", "ubicacion", "estetica", "petshop", "vacunas", "saludo"].indexOf(mejorEntrada.id) === -1 &&
+          triageAnalysis.sintomasDetectados.indexOf(mejorEntrada.id) === -1
+        ) {
           triageAnalysis.sintomasDetectados.push(mejorEntrada.id);
         }
         return mejorEntrada.respuesta(t);
