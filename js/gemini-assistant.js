@@ -42,8 +42,8 @@
   }
 
   var CONFIG = {
-    apiKey: leerStorage("pelitos_gemini_api_key"),
-    model: "gemini-1.5-flash",
+    // Endpoint proxy serverless opcional (si se despliega backend Gemini; nunca guardar API Keys en el cliente)
+    apiProxyUrl: "",
     clinic: {
       nombre: "Pelitos Veterinaria",
       ciudad: "Huánuco, Perú",
@@ -135,15 +135,16 @@
       ],
       respuesta: function(t) {
         return (
-          "💰 **Precios y Tarifas de Pelitos Veterinaria:**\n\n" +
-          "• **Consulta Médica General:** S/ 25 - S/ 30 (revisión clínica integral, pesaje y temperatura).\n" +
-          "• **Vacunas individuales:** S/ 35 a S/ 50 (Puppy, Pentavalente, Séxtuple o Antirrábica con carnet oficial).\n" +
-          "• **Desparasitación interna:** S/ 15 a S/ 25 según el peso de tu mascota.\n" +
-          "• **Baño y Peluquería Canina:** Desde S/ 25 (razas pequeñas: Shih Tzu, Poodle, Chihuahua), " +
-            "S/ 35 (medianas), hasta S/ 50-70 (grandes). Incluye corte de uñas, limpieza de oídos y perfume.\n" +
-          "• **Hemograma completo en laboratorio:** S/ 35 - S/ 45 con entrega en el día.\n" +
-          "• **Esterilización/Castración:** Desde S/ 150 a S/ 220 según tamaño (incluye anestesia y seguimiento).\n\n" +
-          "¿Deseas el presupuesto exacto para tu mascota? Dime la raza y el peso y te damos el precio preciso."
+          "💰 **Tarifas Oficiales y Referenciales — Pelitos Veterinaria:**\n\n" +
+          "✂️ **Pelitos Estética & Spa (tarifas oficiales según peso):**\n" +
+          "• **Duchas de Amor Express (solo baño):** S/ 25 (0–5 kg), S/ 30 (6–10 kg), S/ 35 (11–20 kg).\n" +
+          "• **Spa Pelitos Relajantes:** S/ 30 (0–5 kg), S/ 35 (6–10 kg), S/ 40 (11–20 kg).\n" +
+          "• **Servicio Clásico (Duchita + Corte a máquina):** S/ 40 (0–10 kg) y S/ 45 (11–20 kg).\n" +
+          "• **Momento Real VIP:** S/ 35 (0–5 kg), S/ 40 (6–10 kg), S/ 45 (11–20 kg).\n" +
+          "• **Razas grandes (+20 kg / doble capa):** desde S/ 35–45 previa evaluación de manto. *10% dcto. en combo baño + corte (Express, Spa o Real).*\n\n" +
+          "🩺 **Clínica y Laboratorio (referenciales sujetos a evaluación clínica):**\n" +
+          "• Consulta médica, vacunas, desparasitación, hemograma y cirugías se cotizan según especie, peso y evaluación veterinaria.\n\n" +
+          "¿Deseas calcular tu servicio exacto? Puedes usar el cotizador en la sección **Estética** o indicarme el peso y raza de tu mascota."
         );
       }
     },
@@ -897,14 +898,15 @@
       return "🐾 ¡Hola! Escríbeme tu duda o consulta sobre tu mascota y con gusto te oriento.";
     }
 
-    var key = CONFIG.apiKey || leerStorage("pelitos_gemini_api_key");
-    if (!key) {
-      return LocalTriageEngine.analizarMensaje(entradaLimpia);
+    if (!CONFIG.apiProxyUrl) {
+      var respuestaLocal = LocalTriageEngine.analizarMensaje(entradaLimpia);
+      if (window.PelitosDB && typeof window.PelitosDB.guardarConsultaIA === "function") {
+        window.PelitosDB.guardarConsultaIA(triageAnalysis);
+      }
+      return respuestaLocal;
     }
 
-    var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
-                   encodeURIComponent(CONFIG.model) + ":generateContent";
-
+    var endpoint = CONFIG.apiProxyUrl;
     var contents = [
       {
         role: "user",
@@ -912,7 +914,7 @@
       },
       {
         role: "model",
-        parts: [{ text: "Entendido. Soy Pelitos IA y asistiré a los clientes de Pelitos Veterinaria con profesionalismo, empatía y rigor clínico. Responderé CUALQUIER pregunta que me hagan de forma completa y directa." }]
+        parts: [{ text: "Entendido. Soy Pelitos IA y asistiré a los clientes de Pelitos Veterinaria con profesionalismo, empatía y rigor clínico." }]
       }
     ];
 
@@ -930,7 +932,6 @@
 
     var payload = {
       contents: contents,
-      tools: [{ googleSearch: {} }],
       generationConfig: {
         temperature: 0.65,
         maxOutputTokens: 900
@@ -943,10 +944,7 @@
     try {
       var fetchOptions = {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": key
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       };
       if (controller) {
@@ -954,13 +952,6 @@
       }
 
       var response = await fetch(endpoint, fetchOptions);
-
-      if (!response.ok && (response.status === 400 || response.status === 404)) {
-        delete payload.tools;
-        fetchOptions.body = JSON.stringify(payload);
-        response = await fetch(endpoint, fetchOptions);
-      }
-
       if (timeoutId) clearTimeout(timeoutId);
 
       if (!response.ok) {
@@ -969,14 +960,14 @@
 
       var data = await response.json();
       var candidate = data.candidates && data.candidates[0];
-      var respuestaTexto = candidate &&
+      var respuestaTexto = (data && data.reply) || (candidate &&
                            candidate.content &&
                            candidate.content.parts &&
                            candidate.content.parts[0] &&
-                           candidate.content.parts[0].text;
+                           candidate.content.parts[0].text);
 
       if (!respuestaTexto) {
-        throw new Error("Respuesta vacía de Gemini");
+        throw new Error("Respuesta vacía del asistente");
       }
 
       LocalTriageEngine.analizarMensaje(entradaLimpia);
@@ -988,7 +979,6 @@
       return respuestaTexto;
 
     } catch (err) {
-      console.warn("[Pelitos IA] Fallo conexión Gemini API, usando motor clínico local:", err);
       return LocalTriageEngine.analizarMensaje(entradaLimpia);
     }
   }
@@ -1014,7 +1004,7 @@
       '</button>' +
 
       '<!-- Ventana de Chat -->' +
-      '<aside class="pelitos-ia-modal" id="modal-chat-ia" aria-hidden="true" role="dialog" aria-label="Asistente Virtual Pelitos IA">' +
+      '<aside class="pelitos-ia-modal" id="modal-chat-ia" aria-hidden="true" aria-modal="true" inert role="dialog" aria-label="Asistente Virtual Pelitos IA">' +
       '  <!-- Cabecera -->' +
       '  <div class="ia-header">' +
       '    <div class="ia-header-info">' +
@@ -1031,7 +1021,6 @@
       '      </div>' +
       '    </div>' +
       '    <div class="ia-header-actions">' +
-      '      <button type="button" class="ia-btn-icon" id="ia-btn-config" title="Configurar API Key de Gemini" aria-label="Configurar clave Gemini">⚙️</button>' +
       '      <button type="button" class="ia-btn-icon" id="ia-btn-cerrar" title="Cerrar chat" aria-label="Cerrar chat">✕</button>' +
       '    </div>' +
       '  </div>' +
@@ -1089,16 +1078,19 @@
     var fab = document.getElementById("btn-toggle-ia");
     var modal = document.getElementById("modal-chat-ia");
     var btnCerrar = document.getElementById("ia-btn-cerrar");
-    var btnConfig = document.getElementById("ia-btn-config");
     var formChat = document.getElementById("ia-form-chat");
     var inputText = document.getElementById("ia-input-text");
     var messagesList = document.getElementById("ia-messages-list");
     var chipsContainer = document.getElementById("ia-quick-chips");
     var btnWaTriage = document.getElementById("ia-btn-enviar-wa");
+    var ultimoFoco = null;
+    var FOCUSABLES_IA = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
     if (!fab || !modal) return;
 
     function abrirChat() {
+      ultimoFoco = document.activeElement;
+      modal.removeAttribute("inert");
       modal.classList.add("activo");
       modal.setAttribute("aria-hidden", "false");
       fab.classList.add("oculto");
@@ -1112,15 +1104,38 @@
     function cerrarChat() {
       modal.classList.remove("activo");
       modal.setAttribute("aria-hidden", "true");
+      modal.setAttribute("inert", "");
       fab.classList.remove("oculto");
-      if (fab && typeof fab.focus === "function") fab.focus();
+      if (ultimoFoco && typeof ultimoFoco.focus === "function" && document.body.contains(ultimoFoco) && !modal.contains(ultimoFoco)) {
+        ultimoFoco.focus();
+      } else if (fab && typeof fab.focus === "function") {
+        fab.focus();
+      }
     }
 
     fab.addEventListener("click", abrirChat);
     btnCerrar.addEventListener("click", cerrarChat);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && modal.classList.contains("activo")) {
+      if (!modal.classList.contains("activo")) return;
+      if (e.key === "Escape") {
         cerrarChat();
+        return;
+      }
+      if (e.key === "Tab") {
+        var focusables = Array.prototype.filter.call(
+          modal.querySelectorAll(FOCUSABLES_IA),
+          function (el) { return el.offsetParent !== null || el === document.activeElement; }
+        );
+        if (!focusables.length) return;
+        var primero = focusables[0];
+        var ultimo = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === primero) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primero.focus();
+        }
       }
     });
 
@@ -1147,28 +1162,6 @@
     if (window.location.hash === "#pelitos-ia" || window.location.hash === "#ia") {
       setTimeout(abrirChat, 400);
     }
-
-    btnConfig.addEventListener("click", function () {
-      var actual = leerStorage("pelitos_gemini_api_key");
-      var nuevaKey = window.prompt(
-        "🔑 Configuración de Google Gemini API:\n\n" +
-        "Ingresa tu Gemini API Key para habilitar el modelo generativo cloud (o déjalo vacío para usar el motor clínico local):",
-        actual
-      );
-
-      if (nuevaKey !== null) {
-        var keyLimpia = nuevaKey.trim();
-        if (keyLimpia) {
-          escribirStorage("pelitos_gemini_api_key", keyLimpia);
-          CONFIG.apiKey = keyLimpia;
-          agregarMensajeSistema("✅ Conexión con Google Gemini configurada exitosamente.");
-        } else {
-          borrarStorage("pelitos_gemini_api_key");
-          CONFIG.apiKey = "";
-          agregarMensajeSistema("ℹ️ Modo motor local activado.");
-        }
-      }
-    });
 
     if (chipsContainer) {
       chipsContainer.addEventListener("click", function (e) {

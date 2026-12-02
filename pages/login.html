@@ -30,10 +30,7 @@
   <link rel="icon" type="image/png" href="../images/logo/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&amp;family=Playfair+Display:ital,wght@1,500;1,600;1,700&amp;family=Manrope:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
-  <!-- Tipografias del estilo neo-futurista: Panchang (titulos) y Satoshi (texto). -->
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=panchang@400,500,600,700&amp;f[]=satoshi@300,400,500,700,900&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&amp;family=Playfair+Display:ital,wght@1,500;1,600;1,700&amp;family=Manrope:wght@600;700;800&amp;display=swap" />
   <link rel="stylesheet" href="../css/styles.css" />
   <!-- Capa editorial: le cambia la piel al sitio (esquinas rectas, mas aire,
        titulos en mayusculas). Para volver al diseno anterior, borre esta linea. -->
@@ -52,7 +49,7 @@
   <header class="header" id="header">
     <div class="header__inner">
       <a class="logo" href="../index.html" aria-label="Pelitos Veterinaria — Inicio">
-        <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+        <img src="../images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
       </a>
 
       <nav class="nav" aria-label="Navegación principal">
@@ -104,7 +101,7 @@
               <span class="eyebrow" style="color:var(--naranja-oscuro)">Portal Oficial para Clientes</span>
               <h1>Bienvenido a Pelitos Veterinaria</h1>
               <p style="color:var(--texto-suave); margin-top:10px; font-size:0.98rem; line-height:1.6;">
-                Accede a una plataforma pensada para cuidar la salud de tu mascota con rapidez, seguimiento médico y beneficios exclusivos en Huánuco.
+                Registra los datos de tutor y mascota para agilizar tus citas médicas, cotizaciones de estética y pedidos en nuestra clínica de Huánuco.
               </p>
             </div>
 
@@ -112,22 +109,22 @@
               <li class="login-beneficio-item">
                 <div class="login-beneficio-icon" aria-hidden="true">📅</div>
                 <div class="login-beneficio-text">
-                  <strong>Agenda tus Citas al Instante</strong>
-                  <span>Reserva consultas médicas y turnos de grooming prioritarios sin filas.</span>
+                  <strong>Accesos Rápidos a Citas</strong>
+                  <span>Coordina consultas médicas y turnos de estética directamente con tu ficha registrada.</span>
                 </div>
               </li>
               <li class="login-beneficio-item">
                 <div class="login-beneficio-icon" aria-hidden="true">📋</div>
                 <div class="login-beneficio-text">
-                  <strong>Seguimiento de Vacunación</strong>
-                  <span>Historial y alertas preventivas de vacunas y desparasitación para tu consentido.</span>
+                  <strong>Ficha de Tutor y Mascota</strong>
+                  <span>Guarda y actualiza los datos básicos de tu mascota para facilitar su atención en clínica.</span>
                 </div>
               </li>
               <li class="login-beneficio-item">
                 <div class="login-beneficio-icon" aria-hidden="true">🛍️</div>
                 <div class="login-beneficio-text">
-                  <strong>Descuentos en PetShop</strong>
-                  <span>Precios especiales en alimentos premium, accesorios y medicamentos.</span>
+                  <strong>Atención Preferente en PetShop</strong>
+                  <span>Consulta promociones vigentes en alimentos, snacks, farmacia y estética en recepción.</span>
                 </div>
               </li>
             </ul>
@@ -151,6 +148,19 @@
             <!-- Alerta global accesible (icono + borde + texto, foco automático en error) -->
             <div id="auth-global-alert" class="auth-alert" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
 
+            <!-- Estado de mantenimiento amigable cuando el servidor de cuentas aún no está activo -->
+            <div id="auth-maintenance-box" class="auth-maintenance-box" hidden>
+              <div style="font-size:2rem; line-height:1;" aria-hidden="true">🐾</div>
+              <h3>Portal en línea temporalmente en mantenimiento</h3>
+              <p>Estamos actualizando el acceso privado para clientes. Mientras tanto, puedes agendar citas, cotizar estética o pedir productos directamente sin crear cuenta:</p>
+              <div class="auth-maintenance-actions">
+                <a class="btn btn--whatsapp" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20una%20cita%20en%20el%20Consultorio." target="_blank" rel="noopener noreferrer">Agendar cita médica por WhatsApp</a>
+                <a class="btn btn--dorado" href="estetica.html#cotizador">Cotizar baño y estética en vivo</a>
+                <a class="btn btn--linea" href="productos.html">Explorar catálogo PetShop</a>
+              </div>
+            </div>
+
+            <div id="auth-forms-container">
             <div class="auth-tabs" role="tablist" aria-label="Acceso o registro">
               <button type="button" class="auth-tab activo" id="tab-acceso" data-auth-tab="acceso" role="tab" aria-selected="true" aria-controls="panel-acceso">Iniciar sesión</button>
               <button type="button" class="auth-tab" id="tab-registro" data-auth-tab="registro" role="tab" aria-selected="false" aria-controls="panel-registro">Crear cuenta</button>
@@ -159,7 +169,7 @@
             <!-- ===== Vista: iniciar sesión ===== -->
             <div data-auth-vista="acceso" id="panel-acceso" role="tabpanel" aria-labelledby="tab-acceso">
               <!-- Aviso de verificación real por correo -->
-              <div style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:14px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start; margin-bottom:16px;">
+              <div id="auth-firebase-info" style="background:#f0fdf4; border:1.5px solid #bbf7d0; border-radius:14px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start; margin-bottom:16px;">
                 <span style="font-size:1.3rem; flex-shrink:0;" aria-hidden="true">🛡️</span>
                 <div style="font-size:0.82rem; color:#166534; line-height:1.55;">
                   <strong style="display:block; margin-bottom:2px;">Verificación real por correo electrónico</strong>
@@ -269,7 +279,7 @@
 
                 <label class="auth-remember" style="margin-bottom:16px">
                   <input type="checkbox" id="reg-terminos" required />
-                  <span>Acepto que Pelitos me contacte por WhatsApp para confirmar mis citas.</span>
+                  <span>Acepto la <a href="privacidad.html" style="color:var(--morado);font-weight:700;text-decoration:underline;">Política de Privacidad</a> y que Pelitos me contacte por WhatsApp para confirmar mis citas.</span>
                 </label>
 
                 <button type="submit" class="btn-auth-submit" id="btn-submit-registro">
@@ -364,6 +374,8 @@
               </div>
             </div>
 
+            </div><!-- /#auth-forms-container -->
+
             <!-- ===== Vista: Dashboard de Cliente Conectado (solo visible con emailVerified === true) ===== -->
             <div id="auth-panel-conectado" class="auth-panel-conectado" hidden>
               <!-- Tarjeta de Perfil del Tutor -->
@@ -416,8 +428,8 @@
               <div class="dash-beneficio-card">
                 <span class="dash-beneficio-card__icon" aria-hidden="true">🎁</span>
                 <div class="dash-beneficio-card__txt">
-                  <h4>Cupón VIP: 10% de Descuento Activo</h4>
-                  <p>Muestra tu código <strong>PELITOS-VIP</strong> al pagar en recepción en Jr. Leoncio Prado 1336.</p>
+                  <h4>Beneficios para clientes registrados</h4>
+                  <p>Presenta tu cuenta verificada en recepción en Jr. Leoncio Prado 1336 para consultar promociones vigentes.</p>
                 </div>
               </div>
 
@@ -439,7 +451,7 @@
             </div>
 
             <!-- Modal: Editar Perfil y Datos de Mascota -->
-            <div id="modal-editar-perfil" class="modal-editar-perfil" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-edit-titulo">
+            <div id="modal-editar-perfil" class="modal-editar-perfil" role="dialog" aria-modal="true" aria-hidden="true" inert aria-labelledby="modal-edit-titulo">
               <div class="modal-editar-caja">
                 <button type="button" class="modal-editar-cerrar" id="btn-cerrar-modal-edit" aria-label="Cerrar">&times;</button>
                 <h3 id="modal-edit-titulo" style="font-size:1.3rem; margin:0 0 6px; color:#1e112d;">Ficha de Tutor y Mascota</h3>
@@ -489,11 +501,11 @@
   <!-- ================= PIE DE PÁGINA ================= -->
   <footer class="footer">
     <div class="footer__top">
-      <p>📍 Jr. Leoncio Prado N.° 1336, Huánuco &nbsp;&middot;&nbsp; Lunes a sábado 8:30&ndash;20:00 &nbsp;&middot;&nbsp; <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></p>
+      <p>📍 Jr. Leoncio Prado N.° 1336, Huánuco &nbsp;&middot;&nbsp; Lunes a sábado 8:30 a.m.&ndash;8:00 p.m. &nbsp;&middot;&nbsp; <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></p>
     </div>
     <div class="footer__grid">
       <div>
-        <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+        <img src="../images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
         <p class="footer__slogan">Expertos en cuidar a quien más te ama</p>
         <p style="margin-top:12px;font-size:0.82rem;color:var(--texto-suave)">Clínica veterinaria y estética canina en Huánuco, Perú.</p>
       </div>
@@ -502,7 +514,7 @@
         <p>Jr. Leoncio Prado N.° 1336, Huánuco</p>
         <p style="margin-top:6px;"><strong>Consultorio:</strong> <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">+51 939 356 376</a></p>
         <p style="margin-top:4px;"><strong>Estética &amp; Spa:</strong> <a href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20en%20Pelitos%20Est%C3%A9tica." target="_blank" rel="noopener noreferrer">+51 948 426 656</a></p>
-        <p style="margin-top:4px;"><strong>Pet Shop &amp; Farmacia:</strong> <a href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20hacer%20un%20pedido%20o%20consultar%20sobre%20Pet%20Shop%20y%20Farmacia." target="_blank" rel="noopener noreferrer">+51 927 301 122</a></p>
+        <p style="margin-top:4px;"><strong>PetShop &amp; Farmacia:</strong> <a href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20hacer%20un%20pedido%20o%20consultar%20sobre%20Pet%20Shop%20y%20Farmacia." target="_blank" rel="noopener noreferrer">+51 927 301 122</a></p>
         <p style="margin-top:6px;">Lun&ndash;Sáb &middot; 8:30 a.m. &ndash; 8:00 p.m.</p>
       </div>
       <div>
@@ -527,7 +539,14 @@
       </div>
     </div>
     <div class="footer__legal">
-      &copy; <span data-anio>2026</span> Pelitos Veterinaria &middot; Huánuco, Perú &middot; Todos los derechos reservados.
+      <nav class="footer__legal-links" aria-label="Enlaces legales">
+        <a href="privacidad.html">Política de Privacidad</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="terminos.html">Términos y Condiciones</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="reclamaciones.html">Libro de Reclamaciones</a>
+      </nav>
+      <p>&copy; <span data-anio>2026</span> Pelitos Veterinaria &middot; Huánuco, Perú &middot; Todos los derechos reservados.</p>
     </div>
   </footer>
 

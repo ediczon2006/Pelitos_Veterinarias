@@ -18,7 +18,8 @@
       "js/commercial-core.js",
       "js/dinamico.js",
       "js/productos.js",
-      "pages/images/**"
+      "pages/images/**",
+      "docs/*.docx"
     ],
     "headers": [
       {
@@ -46,7 +47,7 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com https://api.fontshare.com; img-src 'self' data: https: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://*.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.whatsapp.com; frame-src 'self' https://www.google.com https://maps.google.com https://*.firebaseapp.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://api.whatsapp.com;"
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.whatsapp.com; frame-src 'self' https://www.google.com https://maps.google.com https://*.firebaseapp.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://api.whatsapp.com;"
           }
         ]
       },
@@ -76,6 +77,13 @@
             "value": "public, max-age=86400"
           }
         ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/pages/pelitos-movil.html",
+        "destination": "/pages/servicios.html#pelitos-movil",
+        "type": 301
       }
     ]
   },

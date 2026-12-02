@@ -40,24 +40,34 @@
       .replace(/'/g, "&#39;");
   }
 
-  /* Almacenamiento: la resena vive en esta variable mientras la pestana este
-     abierta. No se usa el almacen permanente del navegador por dos razones: el
-     resto de la web tampoco lo usa (ver "Almacenamiento en memoria de la
-     sesion" en js/main.js) y en las vistas previas incrustadas esta bloqueado,
-     lo que hacia fallar la pagina entera.
-
-     Si algun dia quiere que la resena sobreviva a recargar la pagina, un
-     programador puede cambiar las dos funciones de abajo para que lean y
-     escriban en el almacen del navegador, siempre dentro de un try/catch. */
+  /* Almacenamiento persistente en localStorage con fallback seguro en memoria
+     para entornos con almacenamiento restringido o modo incógnito estricto. */
+  var STORAGE_KEY = "pelitos_resenas_locales_v1";
   var enMemoria = [];
 
   function leer() {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          enMemoria = parsed.filter(valida);
+          return enMemoria;
+        }
+      }
+    } catch (_) {}
     return Array.isArray(enMemoria) ? enMemoria.filter(valida) : [];
   }
 
   function escribir(lista) {
     enMemoria = Array.isArray(lista) ? lista : [];
-    return false; // false = "no sobrevive a recargar la pagina"
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(enMemoria));
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   /* Descarta entradas corruptas o de versiones antiguas. */

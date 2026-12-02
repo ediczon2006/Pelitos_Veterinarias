@@ -6,37 +6,17 @@
   <title>Página no encontrada | Pelitos Veterinaria &amp; Estética</title>
   <meta name="description" content="La página solicitada no se encontró en Pelitos Veterinaria (Huánuco, Perú). Regresa al inicio o contáctanos por WhatsApp." />
   <meta name="robots" content="noindex, follow" />
-  <link rel="icon" type="image/png" href="images/logo/favicon.png" data-rel-asset />
+  <link rel="icon" type="image/png" href="/images/logo/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" />
-  <link rel="stylesheet" href="css/styles.css" data-rel-asset />
-  <link rel="stylesheet" href="css/editorial.css" data-rel-asset />
-  <link rel="stylesheet" href="css/neofuturismo.css" data-rel-asset />
-  <link rel="stylesheet" href="css/correcciones.css" data-rel-asset />
-  <script>
-    // Ajusta rutas relativas para cualquier profundidad dentro de /pages/...
-    (function () {
-      var path = window.location.pathname || "";
-      var idx = path.toLowerCase().indexOf("/pages/");
-      if (idx !== -1) {
-        var sub = path.slice(idx + 7);
-        var extraLevels = (sub.match(/\//g) || []).length;
-        var prefix = "../".repeat(1 + extraLevels);
-        document.querySelectorAll("[data-rel-asset]").forEach(function (el) {
-          var attr = el.hasAttribute("href") ? "href" : (el.hasAttribute("src") ? "src" : null);
-          if (!attr) return;
-          var val = el.getAttribute(attr);
-          if (val && !val.startsWith("../") && !val.startsWith("http")) {
-            el.setAttribute(attr, prefix + val);
-          }
-        });
-      }
-    })();
-  </script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/editorial.css" />
+  <link rel="stylesheet" href="/css/neofuturismo.css" />
+  <link rel="stylesheet" href="/css/correcciones.css" />
   <style>
     .error-404-hero {
-      min-height: 80vh;
+      min-height: 76vh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -45,22 +25,20 @@
       background: linear-gradient(180deg, rgba(250, 247, 242, 0.42) 0%, rgba(244, 238, 226, 0.48) 100%);
     }
     .error-card {
-      max-width: 580px;
+      max-width: 600px;
       width: 100%;
       background: #ffffff;
       padding: 3rem 2.25rem;
       border-radius: 28px;
       box-shadow: 0 20px 45px rgba(109, 53, 138, 0.08);
-      border: 1px solid rgba(240, 137, 42, 0.2);
+      border: 1px solid rgba(240, 137, 42, 0.22);
     }
     .error-code {
       font-size: clamp(4rem, 12vw, 5.5rem);
       font-weight: 800;
       line-height: 1;
       margin: 0;
-      background: linear-gradient(135deg, #6d358a 0%, #f0892a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #5b2a86;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
     .error-title {
@@ -70,7 +48,7 @@
       margin: 1rem 0 0.5rem;
     }
     .error-desc {
-      color: #574d60;
+      color: #4a3f55;
       font-size: 1.02rem;
       line-height: 1.6;
       margin-bottom: 2rem;
@@ -82,72 +60,106 @@
       flex-wrap: wrap;
     }
     .btn-pelitos-primary {
-      background: linear-gradient(135deg, #6d358a 0%, #8543a7 100%);
+      background: linear-gradient(135deg, #5b2a86 0%, #7439a5 100%);
       color: #ffffff !important;
       padding: 0.85rem 1.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 999px;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
       transition: transform 0.2s, box-shadow 0.2s;
-      box-shadow: 0 4px 14px rgba(109, 53, 138, 0.3);
+      box-shadow: 0 4px 14px rgba(91, 42, 134, 0.3);
     }
     .btn-pelitos-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(109, 53, 138, 0.4);
+      box-shadow: 0 6px 20px rgba(91, 42, 134, 0.4);
     }
     .btn-pelitos-secondary {
-      background: #faf4ea;
-      color: #9a4f06 !important;
-      border: 1.5px solid #f0892a;
+      background: #0d7a3e;
+      color: #ffffff !important;
+      border: 1.5px solid #0d7a3e;
       padding: 0.85rem 1.75rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 999px;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
       transition: background 0.2s, transform 0.2s;
     }
     .btn-pelitos-secondary:hover {
-      background: #fdecd2;
+      background: #0a6332;
       transform: translateY(-2px);
     }
+    .error-quick-links {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #ede7f3;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .error-quick-links a {
+      color: #5b2a86;
+      font-weight: 700;
+      text-decoration: underline;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
     .btn-pelitos-primary:focus-visible,
-    .btn-pelitos-secondary:focus-visible {
+    .btn-pelitos-secondary:focus-visible,
+    .error-quick-links a:focus-visible {
       outline: 3px solid #7c3aed;
       outline-offset: 3px;
     }
   </style>
 </head>
-<body>
+<body data-pagina="error-404">
+  <a class="solo-lectores" href="#contenido">Saltar al contenido principal</a>
+
+  <header class="header" id="header">
+    <div class="header__inner">
+      <a class="logo" href="/index.html" aria-label="Pelitos Veterinaria — Inicio">
+        <img src="/images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="/index.html">Inicio</a>
+        <a href="/pages/servicios.html">Servicios</a>
+        <a href="/pages/estetica.html">Estética</a>
+        <a href="/pages/productos.html">PetShop</a>
+        <a href="/pages/laboratorio.html">Laboratorio</a>
+        <a href="/pages/contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
   <main class="error-404-hero" id="contenido">
     <div class="error-card">
       <div style="font-size: 3.5rem; margin-bottom: 0.5rem;" aria-hidden="true">🐾</div>
       <h1 class="error-code">404</h1>
       <h2 class="error-title">¡Ups! Esta patita se desvió del camino</h2>
       <p class="error-desc">
-        La página que buscas no existe o ha sido movida. Pero no te preocupes, nuestros especialistas y consentidos te esperan en la clínica.
+        La página que buscas no existe o fue movida. Puedes regresar al inicio o ir directamente a cualquiera de nuestras áreas en Huánuco.
       </p>
       <div class="error-actions">
-        <a href="index.html" class="btn-pelitos-primary" id="link-volver-inicio">Volver al Inicio</a>
+        <a href="/index.html" class="btn-pelitos-primary" id="link-volver-inicio">Volver al Inicio</a>
         <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%20Veterinaria%2C%20necesito%20informaci%C3%B3n." target="_blank" rel="noopener noreferrer" class="btn-pelitos-secondary">Escribir por WhatsApp</a>
       </div>
+      <nav class="error-quick-links" aria-label="Accesos rápidos">
+        <a href="/pages/servicios.html">Servicios</a>
+        <a href="/pages/estetica.html">Estética</a>
+        <a href="/pages/productos.html">PetShop</a>
+        <a href="/pages/laboratorio.html">Laboratorio</a>
+        <a href="/pages/contacto.html">Contacto</a>
+      </nav>
     </div>
   </main>
-  <script>
-    (function () {
-      var path = window.location.pathname || "";
-      var idx = path.toLowerCase().indexOf("/pages/");
-      var prefix = "";
-      if (idx !== -1) {
-        var sub = path.slice(idx + 7);
-        var extraLevels = (sub.match(/\//g) || []).length;
-        prefix = "../".repeat(1 + extraLevels);
-        var inicio = document.getElementById("link-volver-inicio");
-        if (inicio) inicio.setAttribute("href", prefix + "index.html");
-      }
-      var s = document.createElement("script");
-      s.src = prefix + "js/main.js";
-      s.defer = true;
-      document.body.appendChild(s);
-    })();
-  </script>
 </body>
 </html>

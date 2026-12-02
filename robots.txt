@@ -4,10 +4,15 @@
 
 User-agent: *
 Allow: /
+Allow: /docs/MENU_SERVICIOS_PELITOS_ESTETICA.pdf
 Disallow: /404.html
 Disallow: /pages/login.html
 Disallow: /pages/pelitos-movil.html
-Disallow: /docs/
+Disallow: /docs/*.docx
+Disallow: /docs/*.txt
+Disallow: /docs/*.md
 Disallow: /tests/
+Disallow: /firestore.rules
+Disallow: /firebase.json
 
 # Sitemap: https://TU-DOMINIO/sitemap.xml

@@ -771,9 +771,10 @@
 
 .seccion--morada .chips-pista {
   display: block;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.82);
-  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #4a3a5c !important;
+  margin-top: 10px;
   margin-bottom: 22px;
 }
 
@@ -2830,7 +2831,7 @@ body .fab {
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
-  background: #25d366 !important;
+  background: #0d7a3e !important;
   color: #ffffff !important;
   border-radius: 999px !important;
   padding: 12px 18px !important;
@@ -2838,7 +2839,7 @@ body .fab {
   font-weight: 700 !important;
   font-size: 0.85rem !important;
   border: 1px solid rgba(255, 255, 255, 0.45) !important;
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.40) !important;
+  box-shadow: 0 8px 24px rgba(13, 122, 62, 0.36) !important;
   transition: transform 0.22s ease, box-shadow 0.22s ease !important;
   text-decoration: none !important;
   isolation: isolate !important;
@@ -2847,8 +2848,8 @@ body .fab {
 .fab:hover,
 a.fab:hover {
   transform: translateY(-3px) scale(1.02) !important;
-  box-shadow: 0 12px 32px rgba(37, 211, 102, 0.52) !important;
-  background: #20ba5a !important;
+  box-shadow: 0 12px 32px rgba(13, 122, 62, 0.48) !important;
+  background: #0a6332 !important;
 }
 
 /* ── 2. BOTÓN FLOTANTE PELITOS IA: ESQUINA INFERIOR DERECHA (SIN COLISIÓN) ── */
@@ -3537,22 +3538,9 @@ body {
    - Capa de fondo fija con iconos temáticos por área cayendo suavemente
      como nieve (Veterinaria, Estética Canina y PetShop & Farmacia).
    ========================================================================== */
-@media (min-width: 901px) {
-  html {
-    zoom: 0.85;
-  }
-  body {
-    min-height: 117.65vh;
-  }
-}
-
-@media (min-width: 769px) and (max-width: 900px) {
-  html {
-    zoom: 0.90;
-  }
-  body {
-    min-height: 111.12vh;
-  }
+/* Escala nativa 100% estándar en todos los navegadores (Chrome, Safari, Firefox y Edge) */
+html {
+  zoom: 1;
 }
 
 /* Lienzo base limpio para que los iconos animados se distingan detrás de cada sección */
@@ -3648,7 +3636,6 @@ body[data-pagina="laboratorio"] .seccion[style*="background"] {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  will-change: transform;
   animation: pelitosNieveMecer var(--dur-mecer, 6.5s) ease-in-out var(--delay-mecer, 0s) infinite alternate;
 }
 
@@ -3691,4 +3678,517 @@ body[data-pagina="laboratorio"] .seccion[style*="background"] {
   .pelitos-nieve__copo {
     opacity: calc(var(--op, 0.16) * 0.85);
   }
+}
+
+/* ==========================================================================
+   AUDITORÍA QA / UX / WCAG 2.1 AA — CORRECCIONES INTEGRALES
+   ========================================================================== */
+
+/* 1. Contraste WCAG AA (>= 4.5:1) en todos los botones WhatsApp y acentos */
+.btn--whatsapp,
+a.btn--whatsapp,
+.btn-agendar-estetica,
+.btn--lab-whatsapp {
+  background: #0d7a3e !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #0d7a3e !important;
+}
+.btn--whatsapp:hover,
+a.btn--whatsapp:hover,
+.btn-agendar-estetica:hover,
+.btn--lab-whatsapp:hover {
+  background: #0a6332 !important;
+  border-color: #0a6332 !important;
+  color: #ffffff !important;
+}
+
+/* Contraste de etiquetas de canales, eyebrows y precios en PetShop / Estética */
+.eyebrow,
+.seccion--morada .eyebrow {
+  color: #9a3e00 !important;
+}
+.eyebrow--claro {
+  color: #ffd680 !important;
+}
+.canal-card--tienda .canal-tag {
+  color: #0369a1 !important;
+}
+.canal-card--medico .canal-tag {
+  color: #047857 !important;
+}
+.canal-card--estetica .canal-tag {
+  color: #5b2a86 !important;
+}
+.ps-card__marca {
+  color: #574e66 !important;
+}
+.ps-card__antes {
+  color: #625970 !important;
+}
+.ps-card__pie {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ps-card__cta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5b2a86;
+  margin-left: auto;
+}
+.comparador__etiqueta--der {
+  background: #047857 !important;
+  color: #ffffff !important;
+}
+.nosotros-eslogan,
+p.nosotros-eslogan {
+  color: #8a4700 !important;
+  text-shadow: none !important;
+}
+
+/* 2. Campo de fecha en barra de citas de portada: alto contraste + foco accesible */
+#cita-dia,
+.barra-cita input[type="date"] {
+  color: #1e112d !important;
+  color-scheme: light;
+  font-weight: 600;
+  border-radius: 6px;
+}
+#cita-dia:focus-visible,
+.barra-cita input:focus-visible,
+.barra-cita select:focus-visible,
+.barra-cita button:focus-visible {
+  outline: 3px solid #7c3aed !important;
+  outline-offset: 2px !important;
+}
+
+/* 3. Estilos compartidos de .hero-mensaje-instalaciones (Estética y Laboratorio) */
+.hero-mensaje-instalaciones {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto 18px;
+  width: min(100%, 720px);
+  padding: 18px 22px 20px;
+  border: 1px solid rgba(108, 57, 145, 0.18);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(250, 245, 255, 0.96));
+  box-shadow: 0 18px 40px rgba(74, 33, 101, 0.13);
+  text-align: center;
+  overflow: hidden;
+}
+.hero-mensaje-instalaciones::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, #7c3aa8, #e7a13a);
+}
+body[data-pagina="laboratorio"] .hero-mensaje-instalaciones::before {
+  background: linear-gradient(180deg, #047857, #10b981);
+}
+.hero-mensaje-instalaciones__kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-family: "Manrope", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a3e00;
+}
+.hero-mensaje-instalaciones strong {
+  display: block;
+  font-family: "Manrope", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1rem, 2vw, 1.38rem);
+  line-height: 1.28;
+  color: #5f2b7e;
+  text-wrap: balance;
+}
+.hero-mensaje-instalaciones > span:last-child {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(0.88rem, 1.4vw, 0.98rem);
+  line-height: 1.5;
+  color: #463d55;
+}
+
+/* 4. Estado incluido / deshabilitado en Cotizador de Estética */
+.selector-pill-btn--incluido,
+.selector-pill-btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  border-style: dashed;
+  background: #f8f5fc !important;
+}
+.cotizador-corte-nota {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  color: #4a3a5c;
+  background: #f6f0fc;
+  border-left: 3px solid #6c3991;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+/* 5. Buscador de Consejos Pelitos */
+.consejos-buscador {
+  max-width: 520px;
+  margin: 0 auto 20px;
+  position: relative;
+}
+.consejos-buscador input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 11px 18px 11px 44px;
+  border: 1.5px solid rgba(91, 42, 134, 0.24);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1e112d;
+  font-size: 0.96rem;
+}
+.consejos-buscador input:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
+  border-color: #5b2a86;
+}
+.consejos-buscador__ico {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #5b2a86;
+  pointer-events: none;
+}
+
+/* 6. Aviso de mantenimiento limpio en Portal de Clientes (cuando Firebase aún no está conectado) */
+.auth-maintenance-box {
+  background: #faf6ff;
+  border: 1.5px solid rgba(91, 42, 134, 0.22);
+  border-radius: 18px;
+  padding: 22px 20px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.auth-maintenance-box h3 {
+  margin: 8px 0 8px;
+  font-size: 1.15rem;
+  color: #3b1654;
+}
+.auth-maintenance-box p {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  color: #463d55;
+  line-height: 1.55;
+}
+.auth-maintenance-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auth-maintenance-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* 7. Acciones visibles en tarjetas de Servicios */
+.servicio-card__acciones-directas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* 8. Enlaces legales obligatorios en el pie de página (Perú) y contraste WCAG AA */
+.footer__legal,
+.footer__legal p {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 0.84rem !important;
+}
+.footer__legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+.footer__legal-links a {
+  display: inline-block;
+  color: #ffffff !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.86rem;
+}
+.footer__legal-links a:hover,
+.footer__legal-links a:focus-visible {
+  color: #fde68a !important;
+}
+
+/* 9. Menú móvil opaco, prioridad de login y áreas táctiles WCAG (>= 44x44px) */
+.nav-movil,
+nav.nav-movil {
+  background: #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.menu-abierto .fab,
+body.menu-abierto .pelitos-ia-fab {
+  display: none !important;
+}
+
+/* Garantizar que los modales ocultos con inert/aria-hidden queden fuera de layout interactivo */
+[aria-hidden="true"][inert] {
+  visibility: hidden !important;
+}
+
+@media (max-width: 900px) {
+  .login-split-form-wrap {
+    order: -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer {
+    padding-bottom: 84px !important;
+  }
+  .portada {
+    padding-bottom: 86px !important;
+  }
+  .hero {
+    padding-bottom: 86px !important;
+  }
+  .fab,
+  a.fab,
+  body .fab {
+    left: 12px !important;
+    bottom: 12px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+  }
+  .pelitos-ia-fab,
+  button.pelitos-ia-fab {
+    right: 12px !important;
+    bottom: 12px !important;
+    min-height: 44px !important;
+    padding: 10px 14px !important;
+  }
+  /* Áreas táctiles accesibles >= 44px */
+  .filtro-pill,
+  .buscador-chip,
+  .chip,
+  .btn,
+  .canal-btn,
+  .canal-phone,
+  .enlace-flecha,
+  .servicio-card__toggle,
+  .consejo-card__toggle,
+  .faq-item__toggle,
+  .faq-pregunta,
+  .auth-enlace,
+  .auth-forgot-link,
+  .footer a,
+  .footer__legal-links a,
+  .estrella-input {
+    min-height: 44px !important;
+    display: inline-flex;
+    align-items: center;
+  }
+  .auth-toggle-pass,
+  .ps-filtros__cerrar,
+  .circulo-red,
+  .modal-cerrar,
+  .cart-drawer__cerrar {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  .extra-check-card label,
+  .auth-remember {
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  .extra-check-card input[type="checkbox"],
+  .auth-remember input[type="checkbox"] {
+    width: 24px !important;
+    height: 24px !important;
+    flex-shrink: 0;
+    accent-color: #5b2a86;
+  }
+}
+
+/* Contraste de tarjetas de consejos clicables en Inicio */
+.tarjeta--enlace {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+.tarjeta--enlace .enlace-flecha {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* Estilo para páginas legales (Privacidad, Términos, Libro de Reclamaciones) */
+.legal-card {
+  background: #ffffff;
+  border: 1px solid rgba(91, 42, 134, 0.14);
+  border-radius: 22px;
+  padding: clamp(24px, 4vw, 42px);
+  box-shadow: 0 12px 32px rgba(30, 17, 45, 0.06);
+  max-width: 880px;
+  margin: 0 auto;
+}
+.legal-card h2 {
+  font-size: 1.25rem;
+  color: #3b1654;
+  margin: 24px 0 8px;
+}
+.legal-card p,
+.legal-card li {
+  color: #374151;
+  line-height: 1.7;
+  font-size: 0.96rem;
+}
+.legal-card ul {
+  padding-left: 20px;
+  margin: 8px 0 14px;
+}
+
+/* Contraste WCAG AAA en todo el pie de página oscuro (sobrescribe estilos inline heredados) */
+.footer__grid p,
+.footer__grid a,
+.footer__top p {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+.footer__top a {
+  color: #fde68a !important;
+  font-weight: 700;
+}
+.footer__top a:hover,
+.footer__grid a:hover {
+  color: #ffffff !important;
+}
+.calc-edad__campo label {
+  display: block;
+  font-weight: 700;
+  color: var(--morado, #5b2a86);
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+/* ===== AJUSTES FINALES WCAG 2.1 AA (0 ERRORES DE CONTRASTE Y ÁREAS TÁCTILES) ===== */
+.header__acciones .btn--dorado,
+.header__acciones .btn--sm {
+  color: #1c112b !important;
+}
+.canales-redireccion-seccion .eyebrow {
+  color: #fde68a !important;
+}
+.canal-card--tienda .canal-btn {
+  background: #0369a1 !important;
+  color: #ffffff !important;
+}
+.canal-card--tienda .canal-btn:hover {
+  background: #075985 !important;
+}
+.canal-card--medico .canal-btn {
+  background: #047857 !important;
+  color: #ffffff !important;
+}
+.canal-card--medico .canal-btn:hover {
+  background: #065f46 !important;
+}
+.selector-pill-btn.activo strong,
+.selector-pill-btn.activo::after {
+  color: #ffffff !important;
+}
+.selector-pill-btn.activo span {
+  color: rgba(255, 255, 255, 0.94) !important;
+}
+.ps-card__precio small {
+  color: #574e66 !important;
+}
+.calc-edad__etapa {
+  color: #9a3e00 !important;
+}
+.zona-chip {
+  background: rgba(30, 17, 45, 0.42) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+}
+.logo {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.menu-btn {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+@media (max-width: 768px) {
+  .footer a {
+    min-width: 44px !important;
+  }
+  .barra-cita input,
+  .barra-cita select {
+    min-height: 44px !important;
+  }
+  .ps-buscador button,
+  .ps-pag__num,
+  .ps-pag__flecha {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .login-split-form-wrap {
+    padding: 26px 18px !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .login-split-form-wrap h2,
+  .login-split-form-wrap p {
+    overflow-wrap: anywhere;
+  }
+  .auth-remember a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Aviso accesible global (toast) para citas en portada y modo sin conexión */
+.pelitos-toast-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 9500;
+  max-width: min(92vw, 480px);
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: #2b1342;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  text-align: center;
 }

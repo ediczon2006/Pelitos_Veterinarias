@@ -4869,13 +4869,7 @@ body[data-pagina="nosotros"] .titulo-bloque h2 {
       border: 0;
     }
 
-    body[data-pagina="nosotros"] /* ========================================= */
-    /* NUEVOS ESTILOS: FOOTER LIMPIO (Imagen 2)  */
-    /* ========================================= */
-    /* Ocultamos el footer original para usar el nuevo diseño sin borrar el tuyo */
-    .footer {
-      display: none !important; 
-    }
+    /* Nota: se mantiene el .footer institucional consistente en todo el sitio */
     
     body[data-pagina="nosotros"] .footer-nuevo {
       background-color: #f8fafc; /* Gris muy claro / casi blanco */
@@ -4948,13 +4942,7 @@ body[data-pagina="nosotros"] .footer-nuevo a {
       font-size: 0.85rem;
     }
 
-    body[data-pagina="nosotros"] /* ========================================= */
-    /* BOTÓN FLOTANTE WHATSAPP VERDE (Imagen 2)  */
-    /* ========================================= */
-    /* Ocultamos el fab original para usar el nuevo estilo */
-    .fab {
-      display: none !important;
-    }
+    /* Nota: se mantiene el .fab oficial de WhatsApp consistente en todo el sitio */
 
     body[data-pagina="nosotros"] .btn-flotante-wa-nuevo {
       position: fixed;

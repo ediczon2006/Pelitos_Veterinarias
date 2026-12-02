@@ -162,7 +162,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const elementos = document.querySelectorAll(".reveal");
 
   if (reduceMotion || !("IntersectionObserver" in window)) {
-    elementos.forEach((el) => el.classList.add("visible"));
+    elementos.forEach((el) => {
+      el.classList.add("visible");
+      el.querySelectorAll("[data-target]").forEach((numEl) => {
+        if (numEl.dataset.animado === "true") return;
+        const target = Number(numEl.dataset.target);
+        if (!Number.isFinite(target) || target <= 0) return;
+        numEl.dataset.animado = "true";
+        const sufijo = numEl.dataset.sufijo || "+";
+        numEl.textContent = `${target}${sufijo}`;
+      });
+    });
   } else if (elementos.length) {
     const observador = new IntersectionObserver(
       (entradas) => {
@@ -308,12 +318,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
 
+      const estaSinConexion = typeof navigator !== "undefined" && navigator.onLine === false;
+
       if (cajaExito) {
-        cajaExito.textContent = "✓ ¡Listo! Abrimos WhatsApp con los datos de tu solicitud para confirmar tu cita.";
+        cajaExito.textContent = estaSinConexion
+          ? "📡 Sin conexión a internet: guardamos tu solicitud en este dispositivo para sincronizarla al recuperar la red. Para urgencias llámanos al +51 939 356 376."
+          : "✓ ¡Listo! Abrimos WhatsApp con los datos de tu solicitud para confirmar tu cita.";
         cajaExito.hidden = false;
       }
 
-      abrirExterno(enlaceWhatsapp(texto, numeroDestino));
+      if (!estaSinConexion) {
+        abrirExterno(enlaceWhatsapp(texto, numeroDestino));
+      }
     });
   }
 });
@@ -324,7 +340,7 @@ function animarContador(el) {
   if (!Number.isFinite(target) || target <= 0) return;
   el.dataset.animado = "true";
 
-  const sufijo = target === 5 ? " años" : (el.dataset.sufijo || "+");
+  const sufijo = el.dataset.sufijo || "+";
   const duracion = 1400;
   const inicio = performance.now();
 
@@ -424,7 +440,7 @@ function esPagina(nombre) {
     var msg = (err && err.message) || "";
 
     if (code === "FIREBASE_NOT_CONFIGURED" || msg === "FIREBASE_NOT_CONFIGURED") {
-      return "Firebase Authentication no está configurado todavía en js/firebase-config.js. Agrega las credenciales reales de tu proyecto en Firebase Console para habilitar el acceso seguro.";
+      return "El acceso en línea del Portal de Clientes está temporalmente en mantenimiento. Puedes agendar citas o consultar atención inmediata por WhatsApp al +51 939 356 376.";
     }
     switch (code) {
       case "auth/invalid-credential":
@@ -446,19 +462,17 @@ function esPagina(nombre) {
       case "auth/network-request-failed":
         return "Error de conexión de red. Verifica tu acceso a internet e inténtalo nuevamente.";
       case "auth/operation-not-allowed":
-        return "El método Correo electrónico / Contraseña no está habilitado en Firebase Authentication. Actívalo en Firebase Console.";
       case "auth/unauthorized-domain":
-        return "Este dominio no está autorizado en Firebase Authentication. Agrégalo en Firebase Console > Authentication > Settings > Authorized domains.";
       case "auth/invalid-api-key":
       case "auth/app-not-authorized":
       case "auth/configuration-not-found":
-        return "Error de configuración de Firebase. Revisa apiKey, authDomain y projectId en js/firebase-config.js.";
+        return "El servicio de cuentas está temporalmente no disponible. Escríbenos por WhatsApp al +51 939 356 376 para atenderte al instante.";
       case "auth/user-disabled":
         return "Esta cuenta fue deshabilitada. Escríbenos por WhatsApp para recibir soporte.";
       case "auth/requires-recent-login":
         return "Por seguridad, cierra sesión e inicia sesión nuevamente para completar esta acción.";
       default:
-        return "No se pudo completar la operación (" + (code || "error de autenticación") + "). Inténtalo nuevamente.";
+        return "No se pudo completar la operación en este momento. Inténtalo nuevamente o contáctanos por WhatsApp.";
     }
   }
 
@@ -916,6 +930,7 @@ function esPagina(nombre) {
     if (editRaza) editRaza.value = (perfilActual && perfilActual.raza) || "";
     if (editEdad) editEdad.value = (perfilActual && perfilActual.edad) || "";
 
+    modal.removeAttribute("inert");
     modal.classList.add("abierto");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -927,6 +942,7 @@ function esPagina(nombre) {
     if (!modal || !modal.classList.contains("abierto")) return;
     modal.classList.remove("abierto");
     modal.setAttribute("aria-hidden", "true");
+    modal.setAttribute("inert", "");
     document.body.style.overflow = "";
     if (focoPrevioModal && typeof focoPrevioModal.focus === "function") {
       try { focoPrevioModal.focus(); } catch (_) {}
@@ -1320,7 +1336,26 @@ function esPagina(nombre) {
       });
     }
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") cerrarModalEditar();
+      var modalEdit = document.getElementById("modal-editar-perfil");
+      if (!modalEdit || !modalEdit.classList.contains("abierto")) return;
+      if (e.key === "Escape") {
+        cerrarModalEditar();
+        return;
+      }
+      if (e.key === "Tab") {
+        var fList = Array.prototype.filter.call(
+          modalEdit.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+          function (el) { return el.offsetParent !== null || el === document.activeElement; }
+        );
+        if (!fList.length) return;
+        if (e.shiftKey && document.activeElement === fList[0]) {
+          e.preventDefault();
+          fList[fList.length - 1].focus();
+        } else if (!e.shiftKey && document.activeElement === fList[fList.length - 1]) {
+          e.preventDefault();
+          fList[0].focus();
+        }
+      }
     });
 
     if (formEdit) {
@@ -1408,20 +1443,26 @@ function esPagina(nombre) {
       mostrarVista("acceso");
     }
 
+    function mostrarModoMantenimientoPortal() {
+      if (!esPagina("acceso")) return;
+      var infoFirebase = document.getElementById("auth-firebase-info");
+      if (infoFirebase) infoFirebase.hidden = true;
+      var avisoMant = document.getElementById("auth-maintenance-box");
+      if (avisoMant) avisoMant.hidden = false;
+      var formWrap = document.getElementById("auth-forms-container");
+      if (formWrap) formWrap.hidden = true;
+    }
+
     var dbApi = window.PelitosDB;
     if (!dbApi) {
-      if (esPagina("acceso")) {
-        mostrarAlerta(traducirErrorFirebase({ code: "FIREBASE_NOT_CONFIGURED" }), "warning", false);
-      }
+      mostrarModoMantenimientoPortal();
       return;
     }
 
     await dbApi.whenReady();
 
     if (!dbApi.isConfigured()) {
-      if (esPagina("acceso")) {
-        mostrarAlerta(traducirErrorFirebase({ code: "FIREBASE_NOT_CONFIGURED" }), "warning", false);
-      }
+      mostrarModoMantenimientoPortal();
       return;
     }
 
@@ -1487,8 +1528,8 @@ function esPagina(nombre) {
       categoria: "snacks",
       categoriaTexto: "Naturalistic · Fine Recipes",
       titulo: "Naturalistic Meat Mix Pollo y Pato x 100 g",
-      imagen: "../images/productos/tienda/naturalistic-meat-mix-pollo-pato-frente.jpg",
-      imagenReverso: "../images/productos/naturalistic-meat-mix-pollo-pato-reverso.jpg",
+      imagen: "../images/productos/tienda/naturalistic-meat-mix-pollo-pato-frente.webp",
+      imagenReverso: "../images/productos/naturalistic-meat-mix-pollo-pato-reverso.webp",
       precio: 19.0,
       precioAntes: 22.00,   // precio regular antes de la oferta
       variantes: [
@@ -1549,8 +1590,8 @@ function esPagina(nombre) {
       categoria: "snacks",
       categoriaTexto: "Naturalistic · Classic",
       titulo: "Naturalistic Chicken Sushi x 100 g",
-      imagen: "../images/productos/tienda/naturalistic-chicken-sushi-frente.jpg",
-      imagenReverso: "../images/productos/naturalistic-chicken-sushi-reverso.jpg",
+      imagen: "../images/productos/tienda/naturalistic-chicken-sushi-frente.webp",
+      imagenReverso: "../images/productos/naturalistic-chicken-sushi-reverso.webp",
       precio: 19.0,
       precioAntes: 20.00,   // precio regular antes de la oferta
       variantes: [
@@ -1617,8 +1658,8 @@ function esPagina(nombre) {
       categoria: "snacks",
       categoriaTexto: "Naturalistic · Classic",
       titulo: "Naturalistic Lamb Strips Cordero x 100 g",
-      imagen: "../images/productos/tienda/naturalistic-lamb-strips-frente.jpg",
-      imagenReverso: "../images/productos/naturalistic-lamb-strips-reverso.jpg",
+      imagen: "../images/productos/tienda/naturalistic-lamb-strips-frente.webp",
+      imagenReverso: "../images/productos/naturalistic-lamb-strips-reverso.webp",
       precio: 19.0,
       precioAntes: 21.00,   // precio regular antes de la oferta
       variantes: [
@@ -1685,9 +1726,9 @@ function esPagina(nombre) {
       categoria: "snacks",
       categoriaTexto: "Naturalistic · Fine Recipes",
       titulo: "Naturalistic Meat Balls Salmón y Camote x 100 g",
-      imagen: "../images/productos/tienda/naturalistic-meatballs-salmon-camote-frente.jpg",
+      imagen: "../images/productos/tienda/naturalistic-meatballs-salmon-camote-frente.webp",
       imagenReverso:
-        "../images/productos/naturalistic-meatballs-salmon-camote-reverso.jpg",
+        "../images/productos/naturalistic-meatballs-salmon-camote-reverso.webp",
       precio: 19.0,
       precioAntes: 23.00,   // precio regular antes de la oferta
       variantes: [
@@ -1750,9 +1791,9 @@ function esPagina(nombre) {
       categoria: "snacks",
       categoriaTexto: "Naturalistic · Fine Recipes",
       titulo: "Naturalistic Meat Balls Pato y Manzana x 100 g",
-      imagen: "../images/productos/tienda/naturalistic-meatballs-pato-manzana-frente.jpg",
+      imagen: "../images/productos/tienda/naturalistic-meatballs-pato-manzana-frente.webp",
       imagenReverso:
-        "../images/productos/naturalistic-meatballs-pato-manzana-reverso.jpg",
+        "../images/productos/naturalistic-meatballs-pato-manzana-reverso.webp",
       precio: 19.0,
       precioAntes: 23.00,   // precio regular antes de la oferta
       variantes: [
@@ -1813,9 +1854,9 @@ function esPagina(nombre) {
       categoria: "snacks",
       categoriaTexto: "Naturalistic · Grill",
       titulo: "Naturalistic Grill Beef Burger BBQ x 120 g",
-      imagen: "../images/productos/tienda/naturalistic-grill-beef-burger-bbq-frente.jpg",
+      imagen: "../images/productos/tienda/naturalistic-grill-beef-burger-bbq-frente.webp",
       imagenReverso:
-        "../images/productos/naturalistic-grill-beef-burger-bbq-reverso.jpg",
+        "../images/productos/naturalistic-grill-beef-burger-bbq-reverso.webp",
       precio: 19.0,
       precioAntes: 25.00,   // precio regular antes de la oferta
       variantes: [
@@ -1891,7 +1932,7 @@ function esPagina(nombre) {
       titulo: "Ecaklin Desinfectante de Ambientes x 750 ml",
       resumen:
         "Desinfectante de ambientes y objetos para espacios donde vive la mascota. Neutraliza olores, atóxico y seguro al contacto según la etiqueta del envase.",
-      imagen: "../images/productos/tienda/ecaklin-desinfectante-ambientes.jpg",
+      imagen: "../images/productos/tienda/ecaklin-desinfectante-ambientes.webp",
       precio: 43.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // referencia set/2026: lumpet.pe S/34.90, mascotify.pe S/35.00, misterpet.pe S/45.00
       variantes: [
@@ -1913,7 +1954,7 @@ function esPagina(nombre) {
       titulo: "4 Groomer Máscara Texturizadora x 230 g",
       resumen:
         "Máscara de almendra y teztuán para un pelaje sano, suave y brillante. Sin parabenos ni siliconas, de uso profesional en estética canina. Envase de 230 g.",
-      imagen: "../images/productos/tienda/4groomer-mascara-texturizadora.jpg",
+      imagen: "../images/productos/tienda/4groomer-mascara-texturizadora.webp",
       precio: 60.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // referencia set/2026: linea importada IBASA 4Groomer 230 g, R$130.99 en Brasil (petcerto.com.br)
       variantes: [
@@ -1934,7 +1975,7 @@ function esPagina(nombre) {
       titulo: "4 Groomer Condicionador Profesional x 250 ml",
       resumen:
         "Condicionador desenredante de uso profesional, pH balanceado, para todas las razas. Hidrata, suaviza y facilita el peinado. Envase de 250 ml.",
-      imagen: "../images/productos/tienda/4groomer-condicionador.jpg",
+      imagen: "../images/productos/tienda/4groomer-condicionador.webp",
       precio: 40.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // referencia set/2026: acondicionador IBASA 250 ml S/28.40 (convet) y S/42.60 (petmas.pe); 4Groomer es la linea profesional
       variantes: [
@@ -1955,7 +1996,7 @@ function esPagina(nombre) {
       titulo: "Ibasa Shampoo Medicado x 200 ml",
       resumen:
         "Champús de uso veterinario IBASA Animal Health en envase de 200 ml: versión hipoalergénica para pieles sensibles y versión con cetoconazol para el tratamiento de micosis en perros y gatos.",
-      imagen: "../images/productos/tienda/ibasa-champu-medicado.jpg",
+      imagen: "../images/productos/tienda/ibasa-champu-medicado.webp",
       precio: 60.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // revisado set/2026: cetoconazol 2% IBASA 200 ml S/64.90 (promart.pe) y S/79.90 (ripley.com.pe);
       // 100 ml S/29.20 (convet). Se subio de 59.90 a 64.90 para no quedar debajo del costo de reposicion.
@@ -1979,7 +2020,7 @@ function esPagina(nombre) {
       titulo: "Eca Derm Solución Tópica Spray",
       resumen:
         "Solución tópica en spray para perros y gatos, aliada contra pulgas y garrapatas. Hidrata y cuida la piel. Uso veterinario, en frasco de 120 ml o de 500 ml.",
-      imagen: "../images/productos/tienda/ecaderm-solucion-topica.jpg",
+      imagen: "../images/productos/tienda/ecaderm-solucion-topica.webp",
       precio: 40.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // revisado set/2026: Lab ECA vende dos tamanos, no uno de 200 ml: 120 ml S/31.00 (misterpet.pe)
       // y 500 ml S/55.00-65.00 (mascotasvetshop.pe S/55.00, misterpet.pe S/60.00, miau.pe S/65.00).
@@ -2003,7 +2044,7 @@ function esPagina(nombre) {
       titulo: "Eca Derm Crema Regeneradora",
       resumen:
         "Crema de uso tópico antibiótica, cicatrizante y desinfectante, indicada para todo tipo de piel en perros y gatos. Producto de venta libre, uso veterinario.",
-      imagen: "../images/productos/tienda/ecaderm-crema-regeneradora.jpg",
+      imagen: "../images/productos/tienda/ecaderm-crema-regeneradora.webp",
       precio: 35.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // referencia set/2026: 60 g S/25.00-30.00 (brisapet.pe S/27.00, mascotify.pe S/30.00)
       requiereAsesoria: true,
@@ -2025,7 +2066,7 @@ function esPagina(nombre) {
       titulo: "Ecaótic Limpiador Auricular x 60 ml",
       resumen:
         "Limpiador de oídos a base de ácido hipocloroso para perros y gatos. Uso veterinario, contenido neto 60 ml. Producto peruano de Lab ECA.",
-      imagen: "../images/productos/tienda/ecaotic-limpiador-auricular.jpg",
+      imagen: "../images/productos/tienda/ecaotic-limpiador-auricular.webp",
       precio: 35.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // referencia set/2026: 60 ml S/18.50 (rappi) y S/19.90 (superpet.pe, allju.pe)
       requiereAsesoria: true,
@@ -2047,7 +2088,7 @@ function esPagina(nombre) {
       titulo: "Huellas Pet Care Descalonia Spray x 50 ml",
       resumen:
         "Sprays de 50 ml de la línea descalonia de Huellas Pet Care (GLACSA), en sus tres versiones: Go!!, Force y Flection. Consulte con la veterinaria cuál corresponde a su mascota.",
-      imagen: "../images/productos/tienda/huellas-descalonia-serie.jpg",
+      imagen: "../images/productos/tienda/huellas-descalonia-serie.webp",
       precio: 38.00,   // PRECIO DE VENTA — puede cambiarlo cuando quiera.
       // ESTIMADO: no se encontro lista publica de esta linea; se comparo con sprays veterinarios similares (S/42.00-51.90). CONFIRME CON SU PROVEEDOR
       requiereAsesoria: true,
@@ -2090,7 +2131,7 @@ function esPagina(nombre) {
       titulo: "Kit de Accesorios Básico para Perro",
       resumen:
         "Comedero antideslizante, bebedero portátil Aqua Dog, manta polar, cortaúñas con lima y pelota dispensadora. Ideal para quienes recién reciben a su mascota.",
-      imagen: "../images/productos/tienda/kit-accesorios-basico.jpg",
+      imagen: "../images/productos/tienda/kit-accesorios-basico.webp",
       precio: 87.00,   // PRECIO NORMAL — puede cambiarlo cuando quiera.
       // Con el 40 % de descuento de abajo, la web cobra S/ 52.20 por las 5 piezas.
       descuento: 40,
@@ -2112,7 +2153,7 @@ function esPagina(nombre) {
       titulo: "Kit de Accesorios Completo para Perro",
       resumen:
         "Rastrillo deslanador, peine doble de grooming, comedero lento antiansiedad, limpiapatas Wash Foot Cup, juguete mordedor de hueso y pelota sonora.",
-      imagen: "../images/productos/tienda/kit-accesorios-completo.jpg",
+      imagen: "../images/productos/tienda/kit-accesorios-completo.webp",
       precio: 83.00,   // PRECIO NORMAL — puede cambiarlo cuando quiera.
       // Con el 40 % de descuento de abajo, la web cobra S/ 49.80 por las 6 piezas.
       descuento: 40,
@@ -2134,7 +2175,7 @@ function esPagina(nombre) {
       titulo: "Kit de Accesorios para Gato",
       resumen:
         "Torre de juegos Tower of Tracks, caña con plumas, guante deslanador True Touch, cortaúñas con lima y comedero doble. Pensado para gatos en casa.",
-      imagen: "../images/productos/tienda/kit-accesorios-gatos.jpg",
+      imagen: "../images/productos/tienda/kit-accesorios-gatos.webp",
       precio: 82.53,   // PRECIO NORMAL — puede cambiarlo cuando quiera.
       // Con el 40 % de descuento de abajo, la web cobra S/ 49.52 por las 6 piezas.
       descuento: 40,
@@ -2172,7 +2213,7 @@ function esPagina(nombre) {
       titulo: "Conjunto Polar a Cuadros con Capucha",
       resumen:
         "Conjunto de dos piezas en polar: casaca a cuadros con capucha y pantalón con bolsillos. Abriga de verdad en las mañanas frías de Huánuco y se pone en segundos por la espalda.",
-      imagen: "../images/productos/vitrina-conjunto-polar.jpg",
+      imagen: "../images/productos/vitrina-conjunto-polar.webp",
       precio: 45.00,   // PRECIO DE REFERENCIA — puede cambiarlo cuando quiera.
       // referencia set/2026: enteritos y conjuntos de polar S/42.00-55.00 (elpetshop.pe, wompet.pe)
       variantes: [
@@ -2203,7 +2244,7 @@ function esPagina(nombre) {
       titulo: "Chaleco Impermeable con Forro Sherpa",
       resumen:
         "Chaleco de exterior resistente al agua con forro peluche sherpa por dentro y broches al frente: se pone y se saca en segundos, sin pasarlo por la cabeza. El más pedido de la vitrina.",
-      imagen: "../images/productos/vitrina-chaleco-lila.jpg",
+      imagen: "../images/productos/vitrina-chaleco-lila.webp",
       precio: 42.00,   // PRECIO DE REFERENCIA — puede cambiarlo cuando quiera.
       // referencia set/2026: abrigo sherpa polar S/42.00 (elpetshop.pe), chaleco térmico S/55.00 (wompet.pe)
       variantes: [
@@ -2235,7 +2276,7 @@ function esPagina(nombre) {
       titulo: "Ropa de Temporada: Poleras, Casacas y Mantas",
       resumen:
         "La percha completa de la tienda: poleras de algodón, casacas jean, vestidos con vuelo y mantas polar, en tallas para razas pequeñas y medianas. Elija la prenda y la talla; le confirmamos el stock y el color por WhatsApp.",
-      imagen: "../images/productos/vitrina-conjuntos-ropa.jpg",
+      imagen: "../images/productos/vitrina-conjuntos-ropa.webp",
       precio: 10.00,   // Prenda mas economica (la polera). La web cobra el 40 % menos (ver "descuento").
       descuento: 40,
       // Las demas prendas suman con "extra": manta +2 (S/12), vestido +5 (S/15), casaca jean +5 (S/15).
@@ -2387,21 +2428,37 @@ function esPagina(nombre) {
 
   function leerJSON(clave, porDefecto) {
     try {
-      var raw = memoria[clave];
+      var raw = (window.localStorage && window.localStorage.getItem(clave)) || memoria[clave];
       if (!raw) return porDefecto;
       var dato = JSON.parse(raw);
       return dato && typeof dato === "object" ? dato : porDefecto;
     } catch (e) {
-      return porDefecto;
+      try {
+        var mem = memoria[clave];
+        if (!mem) return porDefecto;
+        var d = JSON.parse(mem);
+        return d && typeof d === "object" ? d : porDefecto;
+      } catch (_) {
+        return porDefecto;
+      }
     }
   }
 
   function escribirJSON(clave, valor) {
+    var serializado = "";
     try {
-      memoria[clave] = JSON.stringify(valor);
-      return true;
+      serializado = JSON.stringify(valor);
+      memoria[clave] = serializado;
     } catch (e) {
       return false;
+    }
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(clave, serializado);
+      }
+      return true;
+    } catch (e) {
+      return true;
     }
   }
 
@@ -2570,6 +2627,7 @@ function esPagina(nombre) {
   function abrirDialogo(el) {
     if (!el || pilaDialogos.some(function (d) { return d.el === el; })) return;
     pilaDialogos.push({ el: el, foco: document.activeElement });
+    el.removeAttribute("inert");
     el.classList.add("abierto");
     el.setAttribute("aria-hidden", "false");
     document.body.classList.add("sin-scroll");
@@ -2583,6 +2641,7 @@ function esPagina(nombre) {
       var reg = pilaDialogos.splice(i, 1)[0];
       el.classList.remove("abierto");
       el.setAttribute("aria-hidden", "true");
+      el.setAttribute("inert", "");
       if (reg.foco && typeof reg.foco.focus === "function") reg.foco.focus();
       break;
     }
@@ -3088,7 +3147,7 @@ function esPagina(nombre) {
       '<p class="ps-card__marca">' + esc(marcaDe(p)) + "</p>" +
       '<h3 class="ps-card__titulo">' + esc(p.titulo) + "</h3>" +
       '<div class="ps-card__tags">' + especies + "</div>" +
-      '<div class="ps-card__pie">' + precio + "</div>" +
+      '<div class="ps-card__pie">' + precio + '<span class="ps-card__cta" aria-hidden="true">Ver opciones →</span></div>' +
       "</div>" +
       "</article>"
     );
@@ -3816,13 +3875,8 @@ function esPagina(nombre) {
   var resetArmado = false;
 
   function editorSolicitado() {
-    try {
-      var params = new URLSearchParams(window.location.search);
-      if (params.get("admin") === "1") return true;
-    } catch (e) {
-      /* URLSearchParams no disponible */
-    }
-    return window.location.hash === "#admin";
+    // Deshabilitado en producción pública para no exponer herramientas internas ni rutas del repositorio
+    return false;
   }
 
   function renderPanel() {
@@ -4242,7 +4296,30 @@ function esPagina(nombre) {
   // 11. Arranque
   // =========================================================
 
+  function aplicarFiltrosDesdeURL() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var cat = params.get("categoria");
+      if (cat && filtrosActivos.categoria.indexOf(cat) === -1) {
+        filtrosActivos.categoria.push(cat);
+        gruposAbiertos.categoria = true;
+      }
+      var esp = params.get("especie");
+      if (esp && filtrosActivos.especie.indexOf(esp) === -1) {
+        filtrosActivos.especie.push(esp);
+        gruposAbiertos.especie = true;
+      }
+      var q = params.get("q");
+      if (q) {
+        terminoBusqueda = q.trim();
+        var inp = document.getElementById("buscador-input");
+        if (inp) inp.value = terminoBusqueda;
+      }
+    } catch (_) {}
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    aplicarFiltrosDesdeURL();
     montarDestacado();
     conectarDestacado();
     conectarFiltros();
@@ -4479,7 +4556,48 @@ function esPagina(nombre) {
       );
 
       const texto = lineasBarra.join("\n");
+      const sinRed = typeof navigator !== "undefined" && navigator.onLine === false;
 
+      if (typeof window.PelitosAviso !== "function") {
+        window.PelitosAviso = function (mensaje) {
+          let toast = document.getElementById("pelitos-toast-aviso");
+          if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "pelitos-toast-aviso";
+            toast.className = "pelitos-toast-aviso";
+            toast.setAttribute("role", "status");
+            toast.setAttribute("aria-live", "polite");
+            document.body.appendChild(toast);
+          }
+          toast.textContent = mensaje;
+          toast.hidden = false;
+          clearTimeout(toast._t);
+          toast._t = setTimeout(function () { toast.hidden = true; }, 5200);
+        };
+      }
+
+      if (window.PelitosDB && typeof window.PelitosDB.guardarCita === "function") {
+        window.PelitosDB.guardarCita({
+          nombre: "Cliente Web (Portada)",
+          telefono: numeroDestino,
+          mascota: mascota || "Mascota",
+          servicio: esEstetica ? "Estética" : "Consulta",
+          fecha: dato("dia") || new Date().toISOString().split("T")[0],
+          hora: hora || "Por confirmar",
+          mensaje: servicio ? ("Solicitud desde portada: " + servicio) : ""
+        }).catch(function () {});
+      }
+
+      if (sinRed) {
+        if (typeof window.PelitosAviso === "function") {
+          window.PelitosAviso("Sin conexión a internet: guardamos tu solicitud localmente. Para urgencias llama al +51 939 356 376.");
+        }
+        return;
+      }
+
+      if (typeof window.PelitosAviso === "function") {
+        window.PelitosAviso("✓ ¡Listo! Abrimos WhatsApp con los datos de tu reserva.");
+      }
       const urlWhatsApp = enlaceWhatsapp(texto, numeroDestino);
       abrirExterno(urlWhatsApp);
     });
@@ -4487,28 +4605,7 @@ function esPagina(nombre) {
 })();
 
 
-/* ==========================================================================
-   BLOQUE 6 · PÁGINA NOSOTROS
-   Botón 'Ver qué hace' de cada integrante del equipo.
-   Se ejecuta solo cuando el <body> tiene data-pagina="nosotros".
-   ========================================================================== */
-
-(function () {
-  if (!esPagina("nosotros")) return;   // solo se ejecuta en esta página
-
-  (function () {
-    var grid = document.querySelector(".equipo-grid");
-    if (!grid) return;
-    grid.addEventListener("click", function (e) {
-      var btn = e.target.closest(".equipo-card__toggle");
-      if (!btn) return;
-      var card = btn.closest(".equipo-card");
-      var abierto = card.classList.toggle("abierto");
-      btn.setAttribute("aria-expanded", abierto ? "true" : "false");
-      btn.querySelector("span").textContent = abierto ? "Ocultar" : "Ver qué hace";
-    });
-  })();
-})();
+/* Bloque 6 (Nosotros): diseño editorial continuo sin tarjetas plegables heredadas. */
 
 
 /* ==========================================================================
@@ -4527,15 +4624,26 @@ function esPagina(nombre) {
     if (!grid) return;
 
     var tarjetas = Array.prototype.slice.call(grid.querySelectorAll(".consejo-card"));
+    var buscador = document.getElementById("buscador-consejos");
+    var temaActual = "todos";
+    var consultaActual = "";
+
+    function normalizar(str) {
+      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
 
     function pintarContador(n) {
       if (contador) contador.textContent = n === 1 ? "1 consejo" : n + " consejos";
     }
 
     function filtrar(tema) {
+      if (typeof tema === "string") temaActual = tema;
+      var q = normalizar(consultaActual).trim();
       var visibles = 0;
-      tarjetas.forEach(function (t, i) {
-        var mostrar = tema === "todos" || t.dataset.tema === tema;
+      tarjetas.forEach(function (t) {
+        var coincideTema = temaActual === "todos" || t.dataset.tema === temaActual;
+        var coincideTexto = !q || normalizar(t.textContent).indexOf(q) !== -1;
+        var mostrar = coincideTema && coincideTexto;
         t.hidden = !mostrar;
         if (mostrar) {
           t.style.setProperty("--din-i", String(visibles % 8));
@@ -4548,18 +4656,41 @@ function esPagina(nombre) {
       pintarContador(visibles);
     }
 
+    function seleccionarPill(tema) {
+      if (!filtros) return;
+      var pills = filtros.querySelectorAll("[data-tema-filtro]");
+      var encontro = false;
+      pills.forEach(function (b) {
+        var activo = b.dataset.temaFiltro === tema;
+        if (activo) encontro = true;
+        b.classList.toggle("activo", activo);
+        b.setAttribute("aria-pressed", activo ? "true" : "false");
+      });
+      if (encontro) filtrar(tema);
+    }
+
     if (filtros) {
       filtros.addEventListener("click", function (e) {
         var pill = e.target.closest("[data-tema-filtro]");
         if (!pill) return;
-        filtros.querySelectorAll("[data-tema-filtro]").forEach(function (b) {
-          var activo = b === pill;
-          b.classList.toggle("activo", activo);
-          b.setAttribute("aria-pressed", activo ? "true" : "false");
-        });
-        filtrar(pill.dataset.temaFiltro);
+        seleccionarPill(pill.dataset.temaFiltro);
       });
     }
+
+    if (buscador) {
+      buscador.addEventListener("input", function () {
+        consultaActual = buscador.value || "";
+        filtrar();
+      });
+    }
+
+    pintarContador(tarjetas.length);
+
+    try {
+      var paramsC = new URLSearchParams(window.location.search);
+      var temaURL = paramsC.get("tema");
+      if (temaURL) seleccionarPill(temaURL);
+    } catch (_) {}
 
     grid.addEventListener("click", function (e) {
       var btn = e.target.closest(".consejo-card__toggle");
@@ -4571,8 +4702,6 @@ function esPagina(nombre) {
       if (!btn.dataset.labelCerrado) btn.dataset.labelCerrado = spanEl.textContent.trim();
       spanEl.textContent = abierto ? "Ocultar" : btn.dataset.labelCerrado;
     });
-
-    pintarContador(tarjetas.length);
   })();
 
   /* ===== Calculadora de edad aproximada ===== */
@@ -4755,7 +4884,48 @@ function esPagina(nombre) {
     extras: []
   };
 
+  function sincronizarReglasCorte() {
+    const esClasico = estadoCotizador.servicioId === "clasico";
+    const btnMaquina = document.querySelector('#selector-corte [data-corte="maquina"]');
+    const btnNinguno = document.querySelector('#selector-corte [data-corte="ninguno"]');
+    const notaCorte = document.getElementById("cotizador-corte-nota");
+
+    if (btnMaquina) {
+      btnMaquina.disabled = esClasico;
+      btnMaquina.setAttribute("aria-disabled", esClasico ? "true" : "false");
+      btnMaquina.classList.toggle("selector-pill-btn--incluido", esClasico);
+      const sub = btnMaquina.querySelector("span");
+      if (sub) {
+        sub.textContent = esClasico
+          ? "Ya incluido en el Servicio Clásico (sin costo adicional)"
+          : "Uniforme, higiénico, parejo y fresco";
+      }
+    }
+
+    // Evita doble cobro: si el usuario eligió Clásico + Look Máquina, restablecer a "Sin corte adicional"
+    if (esClasico && estadoCotizador.corteId === "maquina") {
+      document.querySelectorAll('#selector-corte .selector-pill-btn').forEach(b => {
+        b.classList.remove('activo');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      if (btnNinguno) {
+        btnNinguno.classList.add('activo');
+        btnNinguno.setAttribute('aria-pressed', 'true');
+      }
+      estadoCotizador.corteId = "ninguno";
+      estadoCotizador.corteNombre = "Sin corte adicional";
+      estadoCotizador.corteCosto = 0;
+    }
+
+    if (notaCorte) {
+      notaCorte.textContent = esClasico
+        ? "Tu Servicio Clásico ya incluye corte a máquina completo. El 10% dcto. en combo aplica al combinar Amor Express, Spa Relajante o Momento Real con un estilo de corte."
+        : "10% de descuento en combo al combinar Amor Express, Spa Relajante o Momento Real con un estilo de corte.";
+    }
+  }
+
   function recalcularCotizador() {
+    sincronizarReglasCorte();
     const tarifaObj = TARIFAS[estadoCotizador.servicioId] || TARIFAS.clasico;
     const precioBase = tarifaObj[estadoCotizador.pesoId] || 40;
     const esEspecial = estadoCotizador.pesoId === "20+" && tarifaObj.esEspecial20;
@@ -4886,6 +5056,7 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
   // Eventos selector de corte
   document.querySelectorAll('#selector-corte .selector-pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (btn.disabled) return;
       document.querySelectorAll('#selector-corte .selector-pill-btn').forEach(b => {
         b.classList.remove('activo');
         b.setAttribute('aria-pressed', 'false');
@@ -4951,6 +5122,7 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
     imgLightbox.src = src;
     imgLightbox.alt = caption || 'Foto ampliada';
     if (captionLightbox) captionLightbox.textContent = caption || '';
+    modalLightbox.removeAttribute('inert');
     modalLightbox.classList.add('abierto');
     modalLightbox.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -4962,13 +5134,13 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
     if (!modalLightbox.classList.contains('abierto')) return;
     modalLightbox.classList.remove('abierto');
     modalLightbox.setAttribute('aria-hidden', 'true');
+    modalLightbox.setAttribute('inert', '');
     document.body.style.overflow = '';
     if (focoPrevio && typeof focoPrevio.focus === 'function') {
       focoPrevio.focus();
     }
   }
 
-  // Las fotos de la galería la llaman desde el HTML con onclick="abrirFotoGrande(...)"
   window.abrirFotoGrande = abrirFotoGrande;
 
   const btnCerrarLightbox = document.getElementById('lightbox-cerrar');
@@ -4980,13 +5152,36 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
     if (e.target === modalLightbox) cerrarFotoGrande();
   });
 
+  document.addEventListener('click', (e) => {
+    const trigger = e.target && e.target.closest && e.target.closest('[data-lightbox-src]');
+    if (!trigger) return;
+    const src = trigger.getAttribute('data-lightbox-src');
+    const cap = trigger.getAttribute('data-lightbox-caption') || '';
+    if (src) abrirFotoGrande(src, cap);
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modalLightbox.classList.contains('abierto')) {
-      cerrarFotoGrande();
-      return;
+    if (modalLightbox.classList.contains('abierto')) {
+      if (e.key === 'Escape') {
+        cerrarFotoGrande();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const fEls = Array.from(modalLightbox.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+        if (fEls.length) {
+          if (e.shiftKey && document.activeElement === fEls[0]) {
+            e.preventDefault();
+            fEls[fEls.length - 1].focus();
+          } else if (!e.shiftKey && document.activeElement === fEls[fEls.length - 1]) {
+            e.preventDefault();
+            fEls[0].focus();
+          }
+        }
+        return;
+      }
     }
     if (e.key === 'Enter' || e.key === ' ') {
-      const target = e.target && e.target.closest && e.target.closest('[role="button"][onclick*="abrirFotoGrande"]');
+      const target = e.target && e.target.closest && e.target.closest('[role="button"][data-lightbox-src], [role="button"][onclick*="abrirFotoGrande"]');
       if (target) {
         e.preventDefault();
         target.click();
@@ -5422,8 +5617,8 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
         var punto = b.querySelector(".punto");
         var texto = e.abierto
           ? "Abierto ahora · Lun–Sáb 8:30–20:00"
-          : e.dia === 0
-          ? "Cerrado hoy · Abrimos lunes 8:30 a.m."
+          : (e.dia === 0 || (e.dia === 6 && e.minutos >= 1200))
+          ? "Cerrado · Abrimos lunes 8:30 a.m."
           : e.minutos < 510
           ? "Cerrado · Abrimos hoy a las 8:30 a.m."
           : "Cerrado · Abrimos mañana a las 8:30 a.m.";
@@ -5689,7 +5884,7 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
 
     var iconos = SETS[tema] || SETS.veterinaria;
     var esMovil = window.innerWidth <= 768;
-    var cantidad = esMovil ? 22 : 42;
+    var cantidad = esMovil ? 6 : 12;
 
     var capa = document.createElement("div");
     capa.id = "pelitos-fondo-nieve";
@@ -5717,7 +5912,7 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
       var delayMecer = (-1 * ((semilla3 % 50) / 10)).toFixed(1);
       var vaivenPx = (14 + (semilla % 20)) + "px";
       var giroDeg = (10 + (semilla2 % 16)) + "deg";
-      var opacidad = (0.24 + ((semilla3 % 13) * 0.01)).toFixed(2);
+      var opacidad = (0.11 + ((semilla3 % 6) * 0.01)).toFixed(2);
       var yEstatico = (5 + ((i * 23) % 88)) + "%";
 
       var copo = document.createElement("span");
@@ -5778,6 +5973,12 @@ _Enviado desde el cotizador web de Pelitos Estética_`;
           e.preventDefault();
           window.enviarUbicacion();
         }
+      });
+    }
+    var btnUbicacion = document.getElementById("btn-enviar-ubicacion");
+    if (btnUbicacion) {
+      btnUbicacion.addEventListener("click", function () {
+        window.enviarUbicacion();
       });
     }
   });

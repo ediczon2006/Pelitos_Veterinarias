@@ -23,9 +23,7 @@
   <link rel="icon" type="image/png" href="../images/logo/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&amp;family=Playfair+Display:ital,wght@1,500;1,600;1,700&amp;family=Manrope:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=panchang@400,500,600,700&amp;f[]=satoshi@300,400,500,700,900&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&amp;family=Playfair+Display:ital,wght@1,500;1,600;1,700&amp;family=Manrope:wght@600;700;800&amp;display=swap" />
   <link rel="stylesheet" href="../css/styles.css" />
   <!-- Capa editorial -->
   <link rel="stylesheet" href="../css/editorial.css" />
@@ -110,7 +108,7 @@
     }
     .examen-card__desc {
       font-size: .88rem;
-      color: #64748b;
+      color: #475569;
       line-height: 1.55;
       margin: 0;
     }
@@ -153,7 +151,7 @@
       transform: translateX(-50%);
       width: 28px;
       height: 28px;
-      background: #10b981;
+      background: #047857;
       color: #fff;
       font-size: .8rem;
       font-weight: 800;
@@ -173,7 +171,7 @@
     }
     .proceso-item__desc {
       font-size: .83rem;
-      color: #64748b;
+      color: #475569;
       line-height: 1.5;
       margin: 0;
     }
@@ -186,7 +184,7 @@
       font-size: .92rem;
     }
     .precios-tabla th {
-      background: linear-gradient(135deg, #059669, #10b981);
+      background: linear-gradient(135deg, #065f46, #047857);
       color: #fff;
       padding: 12px 18px;
       text-align: left;
@@ -206,7 +204,7 @@
     .precios-tabla tr:last-child td:last-child  { border-radius: 0 0 12px 0; }
     .precios-tabla .precio-tag {
       font-weight: 700;
-      color: #059669;
+      color: #047857;
     }
     .tabla-wrapper {
       overflow-x: auto;
@@ -245,7 +243,9 @@
       opacity: 0;
       transition: opacity .3s ease;
     }
-    .lab-galeria-item:hover .lab-galeria-item__overlay { opacity: 1; }
+    .lab-galeria-item:hover .lab-galeria-item__overlay,
+    .lab-galeria-item:focus-visible .lab-galeria-item__overlay { opacity: 1; }
+    @media (hover: none) { .lab-galeria-item__overlay { opacity: 1; } }
     .lab-galeria-item__overlay span {
       color: #fff;
       font-size: .85rem;
@@ -254,7 +254,7 @@
 
     /* CTA banner */
     .lab-cta-banner {
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
       border-radius: 24px;
       padding: 44px 36px;
       text-align: center;
@@ -277,7 +277,7 @@
       font-size: clamp(1.5rem, 3vw, 2.2rem);
     }
     .lab-cta-banner p {
-      color: rgba(255,255,255,.85);
+      color: #f0fdf4;
       margin: 0 0 28px;
       font-size: 1.05rem;
     }
@@ -287,7 +287,7 @@
       gap: 8px;
       padding: 14px 28px;
       background: #fff;
-      color: #059669;
+      color: #047857;
       border-radius: 12px;
       font-weight: 800;
       font-size: .95rem;
@@ -300,9 +300,10 @@
       box-shadow: 0 12px 28px rgba(0,0,0,.18);
     }
     .btn--lab-whatsapp {
-      background: #25d366;
+      background: #0d7a3e;
       color: #fff;
     }
+    .btn--lab-whatsapp:hover { background: #0a6332; color: #fff; }
   </style>
 
   <!-- Datos estructurados SEO local (solo datos reales de Pelitos Veterinaria) -->
@@ -357,7 +358,7 @@
   <header class="header" id="header">
     <div class="header__inner">
       <a class="logo" href="../index.html" aria-label="Pelitos Veterinaria — Inicio">
-        <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+        <img src="../images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
       </a>
 
       <nav class="nav" aria-label="Navegación principal">
@@ -406,7 +407,7 @@
             <span class="punto"></span>
             Diagnóstico Clínico Preciso y Rápido
           </div>
-          <h1 style="font-size:clamp(2.2rem,5vw,3.4rem); color:#059669; -webkit-text-fill-color:initial;">
+          <h1 style="font-size:clamp(2.2rem,5vw,3.4rem); color:#047857; -webkit-text-fill-color:initial;">
             Laboratorio Clínico Veterinario
           </h1>
           <p style="margin-top:16px; font-size:1.15rem; color:var(--texto-suave); line-height:1.6;">
@@ -435,11 +436,11 @@
 
         <div class="hero__figura">
           <div class="hero-mensaje-instalaciones" role="note" style="border-color:rgba(16,185,129,.22); background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,253,244,.96));">
-            <span class="hero-mensaje-instalaciones__kicker" style="color:#059669;">🔬 Pelitos Laboratorio</span>
+            <span class="hero-mensaje-instalaciones__kicker" style="color:#047857;">🔬 Pelitos Laboratorio</span>
             <strong style="color:#065f46;">Diagnóstico preciso para una mejor atención clínica</strong>
             <span>Nuestros resultados respaldan cada diagnóstico veterinario con datos reales y confiables.</span>
           </div>
-          <img src="../images/laboratorio/laboratorio_profesional.jpg" alt="Laboratorio clínico veterinario de Pelitos — equipamiento profesional de diagnóstico" width="1200" height="896" decoding="async" fetchpriority="high" style="border-radius:22px; box-shadow:0 24px 60px rgba(16,185,129,.18);" />
+          <img src="../images/laboratorio/laboratorio_profesional.webp" alt="Laboratorio clínico veterinario de Pelitos — equipamiento profesional de diagnóstico" width="1200" height="896" decoding="async" fetchpriority="high" style="border-radius:22px; box-shadow:0 24px 60px rgba(16,185,129,.18);" />
           <div class="tarjeta-flotante">
             <b>Resultados el mismo día</b>
             <span>Jr. Leoncio Prado 1336, Huánuco</span>
@@ -544,13 +545,13 @@
       </div>
     </section>
 
-    <!-- ================= PRECIOS REFERENCIALES ================= -->
+    <!-- ================= CATÁLOGO DE EXÁMENES Y TIEMPOS ================= -->
     <section class="seccion">
       <div class="contenedor">
         <div class="titulo-bloque reveal">
-          <span class="eyebrow">Precios referenciales</span>
-          <h2>Tarifario de <span class="titulo-tornasol">Laboratorio</span></h2>
-          <p style="color:var(--texto-suave); font-size:.9rem; margin-top:8px;">Los precios pueden variar según la especie y complejidad. Consulta en clínica o por WhatsApp para un presupuesto exacto.</p>
+          <span class="eyebrow">Catálogo de exámenes</span>
+          <h2>Análisis y <span class="titulo-tornasol">Tiempos de Entrega</span></h2>
+          <p style="color:var(--texto-suave); font-size:.92rem; margin-top:8px;">El costo se confirma según la especie, perfil solicitado y evaluación clínica. Toca cualquier análisis para cotizarlo al instante por WhatsApp.</p>
         </div>
 
         <div class="tabla-wrapper reveal">
@@ -559,19 +560,19 @@
               <tr>
                 <th>Examen</th>
                 <th>Descripción</th>
-                <th>Precio ref.</th>
                 <th>Tiempo</th>
+                <th>Cotización directa</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>Hemograma completo</td><td>Serie roja, blanca y plaquetas</td><td class="precio-tag">Consultar</td><td>Mismo día</td></tr>
-              <tr><td>Bioquímica básica</td><td>Glucosa, BUN, creatinina, ALT</td><td class="precio-tag">Consultar</td><td>Mismo día</td></tr>
-              <tr><td>Perfil hepático</td><td>TGO, TGP, FA, bilirrubinas</td><td class="precio-tag">Consultar</td><td>Mismo día</td></tr>
-              <tr><td>Urianálisis</td><td>Físico, químico y sedimento</td><td class="precio-tag">Consultar</td><td>Mismo día</td></tr>
-              <tr><td>Coproparasitología</td><td>Flotación y sedimentación</td><td class="precio-tag">Consultar</td><td>Mismo día</td></tr>
-              <tr><td>Prueba rápida Parvo/Distemper</td><td>Antígeno en muestra fecal o hisopado</td><td class="precio-tag">Consultar</td><td>15–30 min</td></tr>
-              <tr><td>Prueba rápida Ehrlichia/Anaplasma</td><td>Detección en sangre</td><td class="precio-tag">Consultar</td><td>15–30 min</td></tr>
-              <tr><td>Cultivo + Antibiograma</td><td>Identificación y sensibilidad</td><td class="precio-tag">Consultar</td><td>48–72 h</td></tr>
+              <tr><td>Hemograma completo</td><td>Serie roja, blanca y plaquetas</td><td>Mismo día</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20un%20Hemograma%20completo%20en%20Laboratorio." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Bioquímica básica</td><td>Glucosa, BUN, creatinina, ALT</td><td>Mismo día</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20Bioqu%C3%ADmica%20b%C3%A1sica%20en%20Laboratorio." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Perfil hepático</td><td>TGO, TGP, FA, bilirrubinas</td><td>Mismo día</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20un%20Perfil%20hep%C3%A1tico%20en%20Laboratorio." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Urianálisis</td><td>Físico, químico y sedimento</td><td>Mismo día</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20un%20Urian%C3%A1lisis%20en%20Laboratorio." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Coproparasitología</td><td>Flotación y sedimentación</td><td>Mismo día</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20Coproparasitolog%C3%ADa%20en%20Laboratorio." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Prueba rápida Parvo/Distemper</td><td>Antígeno en muestra fecal o hisopado</td><td>15&ndash;30 min</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20Prueba%20r%C3%A1pida%20Parvo%2FDistemper." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Prueba rápida Ehrlichia/Anaplasma</td><td>Detección en sangre</td><td>15&ndash;30 min</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20Prueba%20r%C3%A1pida%20Ehrlichia%2FAnaplasma." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
+              <tr><td>Cultivo + Antibiograma</td><td>Identificación y sensibilidad</td><td>48&ndash;72 h</td><td class="precio-tag"><a style="color:#047857;font-weight:700;text-decoration:underline;" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20cotizar%20Cultivo%20%2B%20Antibiograma%20en%20Laboratorio." target="_blank" rel="noopener noreferrer">Cotizar examen &rarr;</a></td></tr>
             </tbody>
           </table>
         </div>
@@ -588,20 +589,20 @@
 
         <div class="lab-galeria-grid lab-galeria-grid--3 reveal">
           <!-- Foto profesional del laboratorio clínico — ocupa todo el ancho -->
-          <div class="lab-galeria-item lab-galeria-item--full" role="button" tabindex="0" aria-label="Ampliar foto: Laboratorio clínico profesional" onclick="window.abrirFotoGrande && abrirFotoGrande('../images/laboratorio/laboratorio_profesional.jpg','Laboratorio clínico veterinario de Pelitos — Analizador automático, microscopio y equipos de diagnóstico')">
-            <img src="../images/laboratorio/laboratorio_profesional.jpg" alt="Laboratorio veterinario profesional: analizador automático, centrífuga, microscopio y tubos de muestra" width="1200" height="896" loading="lazy" decoding="async" style="object-position:center;" />
+          <div class="lab-galeria-item lab-galeria-item--full" role="button" tabindex="0" aria-label="Ampliar foto: Laboratorio clínico profesional" data-lightbox-src="../images/laboratorio/laboratorio_profesional.webp" data-lightbox-caption="Laboratorio clínico veterinario de Pelitos — Analizador automático, microscopio y equipos de diagnóstico">
+            <img src="../images/laboratorio/laboratorio_profesional.webp" alt="Laboratorio veterinario profesional: analizador automático, centrífuga, microscopio y tubos de muestra" width="1200" height="896" loading="lazy" decoding="async" style="object-position:center;" />
             <div class="lab-galeria-item__overlay"><span>🔬 Laboratorio clínico profesional</span></div>
           </div>
-          <div class="lab-galeria-item" role="button" tabindex="0" aria-label="Ampliar foto: Consultorio clínico" onclick="window.abrirFotoGrande && abrirFotoGrande('../images/instalaciones/consultorio2_veterinaria.jpg','Consultorio de Pelitos Veterinaria')">
-            <img src="../images/instalaciones/consultorio2_veterinaria.jpg" alt="Consultorio clínico" width="1448" height="1086" loading="lazy" decoding="async" />
+          <div class="lab-galeria-item" role="button" tabindex="0" aria-label="Ampliar foto: Consultorio clínico" data-lightbox-src="../images/instalaciones/consultorio2_veterinaria.webp" data-lightbox-caption="Consultorio de Pelitos Veterinaria">
+            <img src="../images/instalaciones/consultorio2_veterinaria.webp" alt="Consultorio clínico" width="1448" height="1086" loading="lazy" decoding="async" />
             <div class="lab-galeria-item__overlay"><span>Consultorio clínico</span></div>
           </div>
-          <div class="lab-galeria-item" role="button" tabindex="0" aria-label="Ampliar foto: Recepción veterinaria" onclick="window.abrirFotoGrande && abrirFotoGrande('../images/instalaciones/recepcionveterinaria.jpg','Recepción de Pelitos')">
-            <img src="../images/instalaciones/recepcionveterinaria.jpg" alt="Recepción veterinaria" width="1448" height="1086" loading="lazy" decoding="async" />
+          <div class="lab-galeria-item" role="button" tabindex="0" aria-label="Ampliar foto: Recepción veterinaria" data-lightbox-src="../images/instalaciones/recepcionveterinaria.webp" data-lightbox-caption="Recepción de Pelitos">
+            <img src="../images/instalaciones/recepcionveterinaria.webp" alt="Recepción veterinaria" width="1448" height="1086" loading="lazy" decoding="async" />
             <div class="lab-galeria-item__overlay"><span>Recepción veterinaria</span></div>
           </div>
-          <div class="lab-galeria-item" role="button" tabindex="0" aria-label="Ampliar foto: Entrada principal" onclick="window.abrirFotoGrande && abrirFotoGrande('../images/instalaciones/entrada_veterinaria.jpg','Entrada de Pelitos')">
-            <img src="../images/instalaciones/entrada_veterinaria.jpg" alt="Entrada de Pelitos" width="1184" height="1328" loading="lazy" decoding="async" />
+          <div class="lab-galeria-item" role="button" tabindex="0" aria-label="Ampliar foto: Entrada principal" data-lightbox-src="../images/instalaciones/entrada_veterinaria.webp" data-lightbox-caption="Entrada de Pelitos">
+            <img src="../images/instalaciones/entrada_veterinaria.webp" alt="Entrada de Pelitos" width="1184" height="1328" loading="lazy" decoding="async" />
             <div class="lab-galeria-item__overlay"><span>Entrada principal</span></div>
           </div>
         </div>
@@ -629,7 +630,7 @@
   </main>
 
   <!-- ================= MODAL LIGHTBOX ================= -->
-  <div class="modal-overlay" id="lightbox-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Vista ampliada de fotografía">
+  <div class="modal-overlay" id="lightbox-modal" role="dialog" aria-modal="true" aria-hidden="true" inert aria-label="Vista ampliada de fotografía">
     <div class="modal-contenido" style="max-width:700px; padding:20px; text-align:center;">
       <button type="button" class="modal-cerrar" id="lightbox-cerrar" aria-label="Cerrar">&times;</button>
       <img id="lightbox-img" alt="Foto ampliada" style="width:100%; max-height:75vh; object-fit:contain; border-radius:14px;" loading="lazy" decoding="async" />
@@ -640,11 +641,11 @@
   <!-- ================= PIE INSTITUCIONAL ================= -->
   <footer class="footer">
     <div class="footer__top">
-      <p>📍 Jr. Leoncio Prado N.° 1336, Huánuco &nbsp;&middot;&nbsp; Lunes a sábado 8:30&ndash;20:00 &nbsp;&middot;&nbsp; <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20laboratorio." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></p>
+      <p>📍 Jr. Leoncio Prado N.° 1336, Huánuco &nbsp;&middot;&nbsp; Lunes a sábado 8:30 a.m.&ndash;8:00 p.m. &nbsp;&middot;&nbsp; <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20laboratorio." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></p>
     </div>
     <div class="footer__grid">
       <div>
-        <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+        <img src="../images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
         <p class="footer__slogan">Expertos en cuidar a quien más te ama</p>
         <p style="margin-top:12px;font-size:0.82rem;color:var(--texto-suave)">Diagnóstico clínico veterinario preciso en Huánuco.</p>
       </div>
@@ -653,7 +654,7 @@
         <p>Jr. Leoncio Prado N.° 1336, Huánuco</p>
         <p style="margin-top:6px;"><strong>Consultorio:</strong> <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">+51 939 356 376</a></p>
         <p style="margin-top:4px;"><strong>Estética &amp; Spa:</strong> <a href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20en%20Pelitos%20Est%C3%A9tica." target="_blank" rel="noopener noreferrer">+51 948 426 656</a></p>
-        <p style="margin-top:4px;"><strong>Pet Shop &amp; Farmacia:</strong> <a href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20hacer%20un%20pedido%20o%20consultar%20sobre%20Pet%20Shop%20y%20Farmacia." target="_blank" rel="noopener noreferrer">+51 927 301 122</a></p>
+        <p style="margin-top:4px;"><strong>PetShop &amp; Farmacia:</strong> <a href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20hacer%20un%20pedido%20o%20consultar%20sobre%20Pet%20Shop%20y%20Farmacia." target="_blank" rel="noopener noreferrer">+51 927 301 122</a></p>
         <p style="margin-top:6px;">Lun&ndash;Sáb &middot; 8:30 a.m. &ndash; 8:00 p.m.</p>
       </div>
       <div>
@@ -678,7 +679,14 @@
       </div>
     </div>
     <div class="footer__legal">
-      &copy; <span data-anio>2026</span> Pelitos Veterinaria &middot; Huánuco, Perú &middot; Todos los derechos reservados.
+      <nav class="footer__legal-links" aria-label="Enlaces legales">
+        <a href="privacidad.html">Política de Privacidad</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="terminos.html">Términos y Condiciones</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="reclamaciones.html">Libro de Reclamaciones</a>
+      </nav>
+      <p>&copy; <span data-anio>2026</span> Pelitos Veterinaria &middot; Huánuco, Perú &middot; Todos los derechos reservados.</p>
     </div>
   </footer>
 

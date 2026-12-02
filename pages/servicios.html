@@ -30,10 +30,7 @@
   <link rel="icon" type="image/png" href="../images/logo/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&amp;family=Playfair+Display:ital,wght@1,500;1,600;1,700&amp;family=Manrope:wght@600;700;800&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" />
-  <!-- Tipografias del estilo neo-futurista: Panchang (titulos) y Satoshi (texto). -->
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=panchang@400,500,600,700&amp;f[]=satoshi@300,400,500,700,900&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&amp;family=Playfair+Display:ital,wght@1,500;1,600;1,700&amp;family=Manrope:wght@600;700;800&amp;display=swap" />
   <link rel="stylesheet" href="../css/styles.css" />
   <!-- Capa editorial: le cambia la piel al sitio (esquinas rectas, mas aire,
        titulos en mayusculas). Para volver al diseno anterior, borre esta linea. -->
@@ -96,7 +93,7 @@
   <header class="header" id="header">
     <div class="header__inner">
       <a class="logo" href="../index.html" aria-label="Pelitos Veterinaria — Inicio">
-        <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+        <img src="../images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
       </a>
 
       <nav class="nav" aria-label="Navegación principal">
@@ -170,10 +167,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               30 a 40 min
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Consulta%20m%C3%A9dica." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Examen físico general y toma de constantes.</li>
@@ -195,10 +195,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Control anual o semestral
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Medicina%20preventiva." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Calendario de vacunas y desparasitación personalizado.</li>
@@ -220,10 +223,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Refuerzos cada 21 días
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Vacunaci%C3%B3n." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Evaluación previa para confirmar que puede vacunarse.</li>
@@ -245,10 +251,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Según peso y edad
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Desparasitaci%C3%B3n." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Desparasitación interna por peso exacto.</li>
@@ -270,10 +279,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Resultados el mismo día
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Laboratorio%20cl%C3%ADnico." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Hemograma y bioquímica sanguínea.</li>
@@ -295,10 +307,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Con cita previa
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Apoyo%20diagn%C3%B3stico." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Evaluación dirigida según los síntomas.</li>
@@ -320,10 +335,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Requiere evaluación previa
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20una%20cita%20de%20Cirug%C3%ADa%20veterinaria." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Exámenes prequirúrgicos y evaluación de riesgo.</li>
@@ -345,10 +363,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Atención en tienda
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20consultar%20disponibilidad%20y%20precios%20en%20Farmacia%20veterinaria." target="_blank" rel="noopener noreferrer">Consultar stock</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                   <li>Medicamentos de uso veterinario garantizados.</li>
@@ -356,7 +377,7 @@
                   <li>Alimentos y dietas de apoyo.</li>
                   <li>Orientación sobre cómo administrar el tratamiento.</li>
               </ul>
-              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20consultar%20disponibilidad%20y%20precios%20en%20Farmacia%20veterinaria." target="_blank" rel="noopener noreferrer">Solicitar cita</a>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20consultar%20disponibilidad%20y%20precios%20en%20Farmacia%20veterinaria." target="_blank" rel="noopener noreferrer">Consultar stock</a>
             </div>
           </article>
           <article class="servicio-card plegable" data-tema="movil">
@@ -370,10 +391,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Previa cita y coordinación
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20el%20servicio%20m%C3%A9dico%20a%20domicilio%20de%20Pelitos%20M%C3%B3vil." target="_blank" rel="noopener noreferrer">Pedir a domicilio</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                 <li>Examen clínico general y diagnóstico en casa sin estrés de viaje.</li>
@@ -398,10 +422,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               Previa cita y coordinación
             </p>
-            <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
+            <div class="servicio-card__acciones-directas">
+              <button type="button" class="plegable__toggle servicio-card__toggle" aria-expanded="false">
               <span data-abrir="Ver qué incluye" data-cerrar="Ocultar detalle">Ver qué incluye</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
+              <a class="btn btn--dorado btn--pequeno" href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20solicitar%20Grooming%20a%20domicilio%20con%20Pelitos%20M%C3%B3vil." target="_blank" rel="noopener noreferrer">Pedir grooming</a>
+            </div>
             <div class="plegable__cuerpo servicio-card__detalle">
               <ul>
                 <li>Baño con agua templada y cosmética hipoalergénica de alta calidad.</li>
@@ -434,7 +461,7 @@
         <div class="movil-destacado-grid reveal">
           <!-- Foto van -->
           <div class="movil-destacado-foto">
-            <img src="../images/pelitos_movil/van_pelitos.jpg"
+            <img src="../images/pelitos_movil/van_pelitos.webp"
                  alt="Van de Pelitos Móvil lista para servicio a domicilio en Huánuco"
                  width="1280" height="960"
                  loading="lazy" decoding="async"
@@ -442,7 +469,7 @@
             <div style="position:absolute; bottom:16px; left:16px; right:16px; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); padding:12px 18px; border-radius:14px; border:1px solid rgba(124,58,237,.2); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div>
                 <b style="color:#5b21b6; font-size:.92rem; display:block;">🚐 Pelitos Móvil · Van Equipada</b>
-                <span style="font-size:.8rem; color:#64748b;">Huánuco · +51 939 356 376</span>
+                <span style="font-size:.8rem; color:#475569;">Huánuco · +51 939 356 376</span>
               </div>
               <span style="background:#7c3aed; color:#fff; font-size:.75rem; font-weight:700; padding:4px 10px; border-radius:999px;">A domicilio</span>
             </div>
@@ -598,7 +625,7 @@
     <section class="seccion seccion--suave">
       <div class="contenedor">
         <div class="rejilla rejilla--2 reveal" style="margin-top:0;align-items:center">
-          <img class="foto-vacunacion-resp" src="../images/servicios/vacunacion.jpeg" alt="Vacunación de un cachorro en Pelitos Veterinaria" width="960" height="1280" loading="lazy" decoding="async" />
+          <img class="foto-vacunacion-resp" src="../images/servicios/vacunacion.webp" alt="Vacunación de un cachorro en Pelitos Veterinaria" width="960" height="1280" loading="lazy" decoding="async" />
           <div class="titulo-bloque">
             <span class="eyebrow">Medicina preventiva</span>
             <h2>Prevenir siempre cuesta menos que tratar</h2>
@@ -628,11 +655,11 @@
 
   <footer class="footer">
     <div class="footer__top">
-      <p>📍 Jr. Leoncio Prado N.° 1336, Huánuco &nbsp;&middot;&nbsp; Lunes a sábado 8:30&ndash;20:00 &nbsp;&middot;&nbsp; <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></p>
+      <p>📍 Jr. Leoncio Prado N.° 1336, Huánuco &nbsp;&middot;&nbsp; Lunes a sábado 8:30 a.m.&ndash;8:00 p.m. &nbsp;&middot;&nbsp; <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a></p>
     </div>
     <div class="footer__grid">
       <div>
-        <img src="../images/logo/pelitos_logo.png" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
+        <img src="../images/logo/pelitos_logo.webp" alt="Pelitos Veterinaria" width="1569" height="474" decoding="async" />
         <p class="footer__slogan">Expertos en cuidar a quien más te ama</p>
         <p style="margin-top:12px;font-size:0.82rem;color:var(--texto-suave)">Clínica veterinaria y estética canina en Huánuco, Perú.</p>
       </div>
@@ -641,7 +668,7 @@
         <p>Jr. Leoncio Prado N.° 1336, Huánuco</p>
         <p style="margin-top:6px;"><strong>Consultorio:</strong> <a href="https://api.whatsapp.com/send?phone=51939356376&amp;text=Hola%2C%20quiero%20reservar%20una%20cita%20en%20Pelitos%20Veterinaria." target="_blank" rel="noopener noreferrer">+51 939 356 376</a></p>
         <p style="margin-top:4px;"><strong>Estética &amp; Spa:</strong> <a href="https://api.whatsapp.com/send?phone=51948426656&amp;text=Hola%20Pelitos%2C%20quiero%20reservar%20en%20Pelitos%20Est%C3%A9tica." target="_blank" rel="noopener noreferrer">+51 948 426 656</a></p>
-        <p style="margin-top:4px;"><strong>Pet Shop &amp; Farmacia:</strong> <a href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20hacer%20un%20pedido%20o%20consultar%20sobre%20Pet%20Shop%20y%20Farmacia." target="_blank" rel="noopener noreferrer">+51 927 301 122</a></p>
+        <p style="margin-top:4px;"><strong>PetShop &amp; Farmacia:</strong> <a href="https://api.whatsapp.com/send?phone=51927301122&amp;text=Hola%20Pelitos%2C%20quiero%20hacer%20un%20pedido%20o%20consultar%20sobre%20Pet%20Shop%20y%20Farmacia." target="_blank" rel="noopener noreferrer">+51 927 301 122</a></p>
         <p style="margin-top:6px;">Lun&ndash;Sáb &middot; 8:30 a.m. &ndash; 8:00 p.m.</p>
       </div>
       <div>
@@ -666,7 +693,14 @@
       </div>
     </div>
     <div class="footer__legal">
-      &copy; <span data-anio>2026</span> Pelitos Veterinaria &middot; Huánuco, Perú &middot; Todos los derechos reservados.
+      <nav class="footer__legal-links" aria-label="Enlaces legales">
+        <a href="privacidad.html">Política de Privacidad</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="terminos.html">Términos y Condiciones</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="reclamaciones.html">Libro de Reclamaciones</a>
+      </nav>
+      <p>&copy; <span data-anio>2026</span> Pelitos Veterinaria &middot; Huánuco, Perú &middot; Todos los derechos reservados.</p>
     </div>
   </footer>
 
