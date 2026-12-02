@@ -1191,13 +1191,19 @@
 
     btnWaTriage.addEventListener("click", function () {
       var sintomasStr = triageAnalysis.sintomasDetectados.join(", ") || "Consulta de orientación";
-      var textoWa =
-        "Hola Pelitos Veterinaria, tengo una consulta para mi mascota evaluada con Pelitos IA:\n\n" +
-        "🐾 *Tipo de mascota:* " + triageAnalysis.tipoMascota + "\n" +
-        "⚡ *Nivel de atención:* " + triageAnalysis.urgencia + "\n" +
-        "🩺 *Servicio requerido:* " + triageAnalysis.servicioSugerido + "\n" +
-        "📝 *Motivo / Síntomas:* " + sintomasStr + "\n\n" +
-        "¿Tienen disponibilidad para atendernos en Jr. Leoncio Prado 1336?";
+      var textoWa = [
+        "🤖 *PRE-EVALUACIÓN — PELITOS IA*",
+        "",
+        "¡Hola Pelitos Veterinaria! Realicé una orientación previa con Pelitos IA para mi mascota:",
+        "",
+        "🐾 *Tipo de mascota:* " + triageAnalysis.tipoMascota,
+        "⚡ *Nivel de atención:* " + triageAnalysis.urgencia,
+        "🩺 *Servicio sugerido:* " + triageAnalysis.servicioSugerido,
+        "📝 *Motivo / Síntomas:* " + sintomasStr,
+        "",
+        "📅 ¿Tienen disponibilidad para atendernos en Jr. Leoncio Prado 1336? ¡Muchas gracias!",
+        "_Enviado desde Pelitos IA (web oficial)_"
+      ].join("\n");
 
       var srvLower = (triageAnalysis.servicioSugerido || "").toLowerCase();
       var numDestino = CONFIG.clinic.telefonoConsultorio;

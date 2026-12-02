@@ -204,12 +204,24 @@
 
   /** Arma el enlace de WhatsApp con la reseña ya redactada. */
   function enlaceWhatsApp(resena) {
-    var texto =
-      "Hola Pelitos, dejé una reseña en la web y quiero que la publiquen:\n\n" +
-      "Nombre: " + resena.nombre + "\n" +
-      (resena.mascota ? "Mascota: " + resena.mascota + "\n" : "") +
-      "Calificación: " + resena.estrellas + " de 5\n" +
-      "Reseña: " + resena.texto;
+    var numEstrellas = Math.min(5, Math.max(1, Math.round(Number(resena.estrellas) || 5)));
+    var estrellasVisual = new Array(numEstrellas + 1).join("⭐");
+    var texto = [
+      "⭐ *NUEVA RESEÑA — PELITOS VETERINARIA*",
+      "",
+      "¡Hola! Dejé mi experiencia en la web para compartirla con otros tutores:",
+      "",
+      "👤 *Tutor:* " + resena.nombre
+    ]
+      .concat(resena.mascota ? ["🐾 *Mascota:* " + resena.mascota] : [])
+      .concat([
+        "⭐ *Calificación:* " + estrellasVisual + " (" + numEstrellas + "/5)",
+        "💬 *Reseña:* \"" + resena.texto + "\"",
+        "",
+        "¡Gracias por cuidar a mi mascota!",
+        "_Enviado desde la web oficial de Pelitos Veterinaria_"
+      ])
+      .join("\n");
     return (
       "https://api.whatsapp.com/send?phone=51939356376&text=" +
       encodeURIComponent(texto)

@@ -43,9 +43,22 @@ function normalizarCanalWhatsapp(destino) {
   return digitos.length >= 9 ? digitos : SITE.whatsapp.recepcion;
 }
 
+function iconoParaServicio(servicio) {
+  const s = String(servicio || "").toLowerCase();
+  if (s.includes("vacun")) return "💉";
+  if (s.includes("desparasit")) return "💊";
+  if (s.includes("laboratorio")) return "🔬";
+  if (s.includes("cirug")) return "🏥";
+  if (s.includes("estétic") || s.includes("estetic") || s.includes("baño") || s.includes("grooming")) return "✂️";
+  if (s.includes("pet") || s.includes("farmacia") || s.includes("tienda")) return "🛍️";
+  if (s.includes("móvil") || s.includes("movil") || s.includes("domicilio")) return "🚐";
+  if (s.includes("consulta") || s.includes("médico") || s.includes("medico")) return "🩺";
+  return "🐾";
+}
+
 function enlaceWhatsapp(texto, canalODestino = SITE.whatsapp.consultorio) {
   const numero = normalizarCanalWhatsapp(canalODestino);
-  const mensaje = String(texto || "Hola, quiero reservar una cita en Pelitos Veterinaria.");
+  const mensaje = String(texto || "🐾 ¡Hola Pelitos Veterinaria! Quisiera reservar una cita para mi mascota.");
   return `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensaje)}`;
 }
 
@@ -69,6 +82,7 @@ function abrirExterno(url) {
 
 // Se publican para que los demás bloques de este archivo puedan reutilizarlas.
 window.SITE = SITE;
+window.iconoParaServicio = iconoParaServicio;
 window.enlaceWhatsapp = enlaceWhatsapp;
 window.abrirExterno = abrirExterno;
 
@@ -228,21 +242,49 @@ document.addEventListener("DOMContentLoaded", () => {
         cajaError.hidden = true;
       }
 
-      const texto = [
-        "Hola Pelitos, quiero solicitar una cita.",
-        `Nombre: ${nombre}`,
-        `Teléfono: ${telefono}`,
-        `Mascota: ${mascota || "-"}`,
-        `Servicio: ${servicio}`,
-        `Mensaje: ${mensaje || "-"}`,
-      ].join("\n");
-
       let numeroDestino = SITE.whatsapp.consultorio;
+      let encabezadoWa = "🐾 *SOLICITUD DE CITA — PELITOS VETERINARIA*";
+      let introWa = "¡Hola! Me gustaría agendar una cita para mi mascota. Aquí dejo mis datos:";
+      let cierreWa = "📅 ¿Me podrían confirmar horarios disponibles en Jr. Leoncio Prado 1336? ¡Muchas gracias!";
+
       if (servicio === "Estética" || servicio === "Grooming") {
         numeroDestino = SITE.whatsapp.estetica;
+        encabezadoWa = "✂️ *SOLICITUD DE TURNO — PELITOS ESTÉTICA & SPA*";
+        introWa = "¡Hola! Me gustaría reservar un turno de estética para mi mascota. Aquí dejo mis datos:";
+        cierreWa = "📅 ¿Qué horarios tienen disponibles esta semana en Jr. Leoncio Prado 1336? ¡Muchas gracias!";
       } else if (servicio === "Pet Shop & Farmacia" || servicio === "PetShop" || servicio === "Farmacia" || servicio === "Canal Comercial") {
         numeroDestino = SITE.whatsapp.petshop;
+        encabezadoWa = "🛍️ *CONSULTA — PET SHOP & FARMACIA PELITOS*";
+        introWa = "¡Hola! Me gustaría hacer una consulta o pedido. Aquí dejo mis datos:";
+        cierreWa = "📦 ¿Me podrían confirmar disponibilidad y precios en Huánuco? ¡Muchas gracias!";
+      } else if (servicio === "Pelitos Móvil") {
+        encabezadoWa = "🚐 *SOLICITUD A DOMICILIO — PELITOS MÓVIL*";
+        introWa = "¡Hola! Me gustaría coordinar una atención a domicilio con Pelitos Móvil. Aquí dejo mis datos:";
+        cierreWa = "📍 ¿Me podrían confirmar cobertura y horarios disponibles en Huánuco? ¡Muchas gracias!";
       }
+
+      const lineasMensaje = [
+        encabezadoWa,
+        "",
+        introWa,
+        "",
+        `👤 *Tutor:* ${nombre}`,
+        `📱 *Teléfono:* ${telefono}`,
+      ];
+      if (mascota) {
+        lineasMensaje.push(`🐶 *Mascota:* ${mascota}`);
+      }
+      lineasMensaje.push(`${iconoParaServicio(servicio)} *Servicio:* ${servicio}`);
+      if (mensaje) {
+        lineasMensaje.push(`📝 *Consulta:* ${mensaje}`);
+      }
+      lineasMensaje.push(
+        "",
+        cierreWa,
+        "_Enviado desde la web oficial de Pelitos Veterinaria_"
+      );
+
+      const texto = lineasMensaje.join("\n");
 
       if (window.PelitosAnalytics) {
         window.PelitosAnalytics.trackContact("Formulario_Cita", {
@@ -3663,7 +3705,7 @@ function esPagina(nombre) {
 
   function lineasVariante(producto, seleccion) {
     return (producto.variantes || []).map(function (g) {
-      return "*" + g.nombre + ":* " + seleccion[g.nombre];
+      return "• *" + g.nombre + ":* " + seleccion[g.nombre];
     });
   }
 
@@ -3672,18 +3714,24 @@ function esPagina(nombre) {
     var unitario = precioCon(producto, seleccion);
     var unidades = Math.max(1, parseInt(cantidad, 10) || 1);
 
-    var texto = ["Hola Pelitos Veterinaria, quiero hacer un pedido del PetShop:", ""]
-      .concat(["*Producto:* " + producto.titulo])
+    var texto = [
+      "🛍️ *PEDIDO — PET SHOP & FARMACIA PELITOS*",
+      "",
+      "¡Hola! Me interesa este producto del catálogo web:",
+      ""
+    ]
+      .concat(["📦 *Producto:* " + producto.titulo])
       .concat(lineasVariante(producto, seleccion))
       .concat([
-        "*Cantidad:* " + unidades,
+        "🔢 *Cantidad:* " + unidades,
         sinPrecio(producto)
-          ? "*Precio:* por confirmar"
-          : "*Total referencial:* " + formatear(unitario * unidades),
+          ? "💰 *Precio:* Por confirmar"
+          : "💰 *Total referencial:* " + formatear(unitario * unidades),
         "",
         sinPrecio(producto)
-          ? "¿Me confirman el precio y si hay stock para entrega en Huánuco?"
-          : "¿Tienen stock disponible para entrega en Huánuco?"
+          ? "📍 ¿Me confirman el precio, stock y opciones de entrega en Huánuco? ¡Gracias!"
+          : "📍 ¿Me confirman stock disponible y opciones de entrega en Huánuco? ¡Gracias!",
+        "_Enviado desde el PetShop web de Pelitos Veterinaria_"
       ])
       .join("\n");
 
@@ -3709,24 +3757,31 @@ function esPagina(nombre) {
         1 +
         ". *" +
         p.titulo +
-        "*\n   " +
-        variante +
-        "\n   " +
+        "*" +
+        (variante ? "\n   • " + variante : "") +
+        "\n   • " +
         linea.cantidad +
-        " x " +
+        " × " +
         formatear(unitario) +
-        " = " +
-        formatear(unitario * linea.cantidad)
+        " = *" +
+        formatear(unitario * linea.cantidad) +
+        "*"
       );
     });
 
-    var texto = ["Hola Pelitos Veterinaria, quiero confirmar este pedido del PetShop:", ""]
+    var texto = [
+      "🛒 *PEDIDO DEL CARRITO — PET SHOP PELITOS*",
+      "",
+      "¡Hola! Quisiera confirmar el siguiente pedido desde la web:",
+      ""
+    ]
       .concat(lineas)
       .concat([
         "",
-        "*Total referencial:* " + formatear(totalCarrito()),
+        "💰 *Total referencial:* " + formatear(totalCarrito()),
         "",
-        "¿Me confirman stock, el tiempo de entrega en Huánuco y los medios de pago disponibles?"
+        "📍 ¿Me confirman stock, tiempo de entrega en Huánuco y medios de pago (Yape / Plin / efectivo)? ¡Gracias!",
+        "_Enviado desde el PetShop web de Pelitos Veterinaria_"
       ])
       .join("\n");
 
@@ -4234,11 +4289,23 @@ function esPagina(nombre) {
           chip.classList.add("activo");
           chip.setAttribute("aria-pressed", "true");
           btnReservaEstetica.textContent = `Reservar ${servicio} en Estética`;
-          const msg = `Hola Pelitos, quiero reservar en Pelitos Estética para el servicio de: ${servicio}.`;
+          const msg = [
+            "✂️ *RESERVA DE TURNO — PELITOS ESTÉTICA & SPA*",
+            "",
+            `¡Hola! Me gustaría reservar un turno para el servicio de *${servicio}*.`,
+            "",
+            "📅 ¿Qué horarios tienen disponibles esta semana en Jr. Leoncio Prado 1336? ¡Gracias!"
+          ].join("\n");
           btnReservaEstetica.href = `https://api.whatsapp.com/send?phone=${numEstetica}&text=${encodeURIComponent(msg)}`;
         } else {
           btnReservaEstetica.textContent = "Reservar en Pelitos Estética";
-          const msgDef = "Hola Pelitos, quiero reservar en Pelitos Estética.";
+          const msgDef = [
+            "✂️ *RESERVA DE TURNO — PELITOS ESTÉTICA & SPA*",
+            "",
+            "¡Hola! Me gustaría reservar un turno de baño y estética para mi mascota.",
+            "",
+            "📅 ¿Qué horarios tienen disponibles esta semana en Jr. Leoncio Prado 1336? ¡Gracias!"
+          ].join("\n");
           btnReservaEstetica.href = `https://api.whatsapp.com/send?phone=${numEstetica}&text=${encodeURIComponent(msgDef)}`;
         }
       });
@@ -4379,18 +4446,39 @@ function esPagina(nombre) {
       }
 
       const hora = dato("hora");
-      const texto =
-        "Hola Pelitos, quiero reservar una cita.\n" +
-        (servicio ? "Servicio: " + servicio + "\n" : "") +
-        (mascota ? "Mascota: " + mascota + "\n" : "") +
-        (dia ? "Cuándo: " + dia + "\n" : "") +
-        (hora && dia !== "Solo quiero información" ? "Hora: " + hora : "");
-
       const srvMin = servicio.toLowerCase();
-      const numeroDestino =
-        srvMin.indexOf("estética") !== -1 || srvMin.indexOf("estetica") !== -1 || srvMin.indexOf("baño") !== -1
-          ? (window.SITE && window.SITE.whatsapp && window.SITE.whatsapp.estetica) || "51948426656"
-          : TELEFONO_CITA;
+      const esEstetica = srvMin.indexOf("estética") !== -1 || srvMin.indexOf("estetica") !== -1 || srvMin.indexOf("baño") !== -1;
+      const numeroDestino = esEstetica
+        ? (window.SITE && window.SITE.whatsapp && window.SITE.whatsapp.estetica) || "51948426656"
+        : TELEFONO_CITA;
+
+      const lineasBarra = [
+        esEstetica
+          ? "✂️ *RESERVA DE TURNO — PELITOS ESTÉTICA & SPA*"
+          : "🐾 *RESERVA DE CITA — PELITOS VETERINARIA*",
+        "",
+        "¡Hola! Quisiera reservar una cita con estos datos:",
+        ""
+      ];
+      if (servicio) {
+        lineasBarra.push(`${iconoParaServicio(servicio)} *Servicio:* ${servicio}`);
+      }
+      if (mascota) {
+        lineasBarra.push(`🐶 *Mascota:* ${mascota}`);
+      }
+      if (dia) {
+        lineasBarra.push(`📅 *Fecha deseada:* ${dia}`);
+      }
+      if (hora && dia !== "Solo quiero información") {
+        lineasBarra.push(`⏰ *Hora preferida:* ${hora}`);
+      }
+      lineasBarra.push(
+        "",
+        "¿Tienen disponibilidad en ese horario en Jr. Leoncio Prado 1336? ¡Muchas gracias!",
+        "_Enviado desde la web oficial de Pelitos Veterinaria_"
+      );
+
+      const texto = lineasBarra.join("\n");
 
       const urlWhatsApp = enlaceWhatsapp(texto, numeroDestino);
       abrirExterno(urlWhatsApp);
@@ -4740,20 +4828,24 @@ function esPagina(nombre) {
     }
 
     // Actualizar enlace de WhatsApp con los datos completos del menú oficial
-    const corteTexto = costoCorte > 0 ? `\n*Estilo de Corte:* ${estadoCotizador.corteNombre}` : "";
-    const descuentoTexto = montoDescuento > 0 ? `\n*Descuento Combo 10%:* -S/ ${montoDescuento.toFixed(2)}` : "";
+    const corteTexto = costoCorte > 0 ? `\n✂️ *Estilo de Corte:* ${estadoCotizador.corteNombre}` : "";
+    const descuentoTexto = montoDescuento > 0 ? `\n🏷️ *Descuento Combo 10%:* -S/ ${montoDescuento.toFixed(2)}` : "";
     const extrasLista = estadoCotizador.extras.length > 0 
-      ? "\n*Adicionales:* " + estadoCotizador.extras.map(e => `${e.nombre} (+S/ ${e.costo.toFixed(2)})`).join(', ')
+      ? "\n➕ *Adicionales:* " + estadoCotizador.extras.map(e => `${e.nombre} (+S/ ${e.costo.toFixed(2)})`).join(', ')
       : "";
     const notaEspecial = esEspecial ? "\n_(Nota: Por ser raza grande / doble capa, se confirma en evaluación previa de manto)_" : "";
 
-    const msg = `¡Hola Pelitos Estética! Deseo reservar cita:
-*Servicio:* ${estadoCotizador.servicioNombre}
-*Tamaño:* ${estadoCotizador.pesoNombre}${corteTexto}${extrasLista}${descuentoTexto}
-*Total estimado:* S/ ${totalFinal.toFixed(2)}${notaEspecial}
+    const msg = `✂️ *RESERVA — PELITOS ESTÉTICA & SPA*
+
+¡Hola! Calculé mi servicio en el cotizador web y deseo reservar un turno:
+
+✨ *Servicio:* ${estadoCotizador.servicioNombre}
+🐾 *Tamaño:* ${estadoCotizador.pesoNombre}${corteTexto}${extrasLista}${descuentoTexto}
+💰 *Total estimado:* S/ ${totalFinal.toFixed(2)}${notaEspecial}
 ⏱️ *Tiempo estimado:* ${tarifaObj.tiempo}
 
-¿Tienen turnos disponibles para esta semana en Jr. Leoncio Prado 1336?`;
+📅 ¿Tienen turnos disponibles para esta semana en Jr. Leoncio Prado 1336? ¡Muchas gracias!
+_Enviado desde el cotizador web de Pelitos Estética_`;
 
     const btnWs = document.getElementById('btn-whatsapp-cotizador');
     if (btnWs) {
@@ -5522,10 +5614,16 @@ function esPagina(nombre) {
       input.removeAttribute("aria-invalid");
       input.style.borderColor = "rgba(124,58,237,.25)";
     }
-    var mensaje =
-      "Hola Pelitos Móvil 🚐, quiero solicitar el servicio a domicilio.\n\n" +
-      "📍 Mi dirección es: " + direccion + "\n\n" +
-      "Por favor confírmenme disponibilidad. ¡Gracias!";
+    var mensaje = [
+      "🚐 *SOLICITUD A DOMICILIO — PELITOS MÓVIL*",
+      "",
+      "¡Hola! Quisiera coordinar una atención veterinaria o de estética a domicilio.",
+      "",
+      "📍 *Dirección / Referencia:* " + direccion,
+      "",
+      "📅 ¿Me podrían confirmar cobertura y horarios disponibles en Huánuco? ¡Muchas gracias!",
+      "_Enviado desde la web oficial de Pelitos Veterinaria_"
+    ].join("\n");
     abrirExterno(enlaceWhatsapp(mensaje, SITE.whatsapp.consultorio));
   };
 
